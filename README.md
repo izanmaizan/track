@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://openstrack.vercel.app">Website</a> ·
   <a href="#install">Install</a> ·
   <a href="#keys">Keys</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
@@ -121,6 +122,7 @@ apps/desktop            windows, interface and files
 crates/track-core       strokes, undo, geometry, tessellation and export
 crates/track-platform   types shared by the platform adapters
 platforms/              one folder per operating system
+website/                openstrack.vercel.app, built with Astro
 ```
 
 The drawing engine knows nothing about operating systems. It has unit tests and also compiles for Android. All unsafe code sits in the platform adapters. [Architecture](docs/ARCHITECTURE.md) follows a stroke from finger to pixel, and [Input](docs/INPUT_SYSTEM.md) explains what macOS allows an app to read.

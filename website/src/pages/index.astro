@@ -1,0 +1,155 @@
+---
+import { Image } from 'astro:assets';
+import canvas from '../../../docs/images/canvas.png';
+import vision from '../../../docs/images/vision.jpg';
+import Demo from '../components/Demo.astro';
+import Base from '../layouts/Base.astro';
+import { doc, firstIssues, releases, repo, report } from '../links';
+---
+
+<Base
+  title="TRACK: draw on your screen with your trackpad"
+  description="Draw over anything on your screen with the trackpad you already have. No stylus or drawing tablet needed. Free, open source and written in Rust."
+>
+  <section class="hero wrap">
+    <div class="intro">
+      <h1>Draw on your screen with the trackpad you already have.</h1>
+      <p class="lead">
+        Circle a number in a meeting or sketch an arrow on a design. You need no stylus and no drawing tablet, only a
+        finger.
+      </p>
+      <p class="actions">
+        <a class="button" href={releases}>Download for macOS</a>
+        <a class="button quiet" href={repo}>Source on GitHub</a>
+      </p>
+      <p class="small">Free and open source. <a href="#platforms">Windows and Linux</a> are previews.</p>
+    </div>
+    <Demo />
+  </section>
+
+  <section class="keys">
+    <div class="wrap">
+      <h2>Two keys to remember</h2>
+      <dl>
+        <div>
+          <dt><kbd>Option</kbd> <kbd>Tab</kbd></dt>
+          <dd>The whole trackpad becomes the drawing area, over whatever app you are in. Your cursor stays where it is.</dd>
+        </div>
+        <div>
+          <dt><kbd>Esc</kbd></dt>
+          <dd>Your cursor is back and the drawing is hidden. It returns the next time you start.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="features" class="features wrap">
+    <h2>More than a red circle</h2>
+    <Image
+      src={canvas}
+      alt="The TRACK canvas with pen strokes, a highlighter, shapes, an arrow and text"
+      widths={[640, 1000, 1600]}
+      sizes="(min-width: 1180px) 720px, 94vw"
+    />
+    <div class="points">
+      <h3>Click through</h3>
+      <p>Switch to a mode where the drawing stays and your clicks reach the app underneath.</p>
+      <h3>Infinite canvas</h3>
+      <p>Open a canvas when the screen is not enough. Pan, zoom, and pick dots, a grid or lines. It saves by itself.</p>
+      <h3>Pressure</h3>
+      <p>On a Force Touch trackpad, press harder while you click and drag and the pen gets wider.</p>
+      <h3>Export</h3>
+      <p>Save as PNG or SVG with a transparent background, or as PDF from the canvas.</p>
+    </div>
+  </section>
+
+  <section id="platforms" class="platforms wrap">
+    <h2>What works where</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="Platform support">
+      <table>
+        <thead>
+          <tr><th scope="col">System</th><th scope="col">State</th><th scope="col">Get it</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">macOS 12 or newer</th>
+            <td>Works. Tested on Apple Silicon.</td>
+            <td><a href={releases}>Download</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Windows, 64-bit</th>
+            <td>Preview. It compiles, and nobody has reported using it yet. Finger drawing is planned.</td>
+            <td><a href={releases}>Try the preview</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Linux, 64-bit</th>
+            <td>Preview, built on Ubuntu, Debian, Fedora, Arch and openSUSE. Finger drawing is planned.</td>
+            <td><a href={doc('platforms/linux/README.md')}>Setup by distribution</a></td>
+          </tr>
+          <tr>
+            <th scope="row">Android</th>
+            <td>Not started. There is a plan, and room for someone to lead it.</td>
+            <td><a href={doc('platforms/android/README.md')}>Read the plan</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="questions" class="questions wrap">
+    <h2>Questions</h2>
+    <div>
+      <details open>
+        <summary>Does TRACK record my screen or my keys?</summary>
+        <p>
+          No. It draws above your windows without capturing them, and it opens no network connections. One optional
+          shortcut, pressing Space twice, needs Input Monitoring on macOS. TRACK checks whether a key is Space and
+          stores nothing.
+        </p>
+      </details>
+      <details>
+        <summary>macOS says it cannot verify the app. What now?</summary>
+        <p>
+          Apple has not notarized TRACK yet. After the first attempt to open it, go to System Settings, Privacy &amp;
+          Security, and choose Open Anyway. You can also <a href={`${repo}#build-from-source`}>build it yourself</a>.
+        </p>
+      </details>
+      <details>
+        <summary>Can I use it as a pen tablet in Photoshop or Krita?</summary>
+        <p>No. Those apps accept pen input only from a device driver. It is on the <a href={doc('ROADMAP.md')}>roadmap</a> for later.</p>
+      </details>
+      <details>
+        <summary>Why is the drawing area not always the full screen?</summary>
+        <p>
+          It keeps the proportions of your trackpad, so a circle you draw stays a circle. Press Space twice and hold the
+          second press to move or resize the area.
+        </p>
+      </details>
+      <details>
+        <summary>Is the canvas saved?</summary>
+        <p>The canvas is. Drawings on the screen are gone when you quit TRACK, unless you export them first.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="contribute" class="contribute">
+    <div class="wrap">
+      <h2>Help bring it to every trackpad</h2>
+      <p class="lead">TRACK is written in Rust, with one drawing engine and a small adapter for each system.</p>
+      <ul>
+        <li><a href={report}>Report how it runs on your computer</a><span>No code needed. Windows and Linux need this most.</span></li>
+        <li><a href={firstIssues}>Take a first issue</a><span>Small, described changes for a first pull request.</span></li>
+        <li><a href={`${repo}/discussions`}>Ask or suggest something</a><span>Discussions are open to everyone.</span></li>
+      </ul>
+      <figure>
+        <Image
+          src={vision}
+          alt="Illustration of the same drawing app on a laptop, a desktop computer, a second laptop and a tablet"
+          widths={[640, 1100, 1600]}
+          sizes="(min-width: 1180px) 1120px, 94vw"
+        />
+        <figcaption>The goal, not the current state.</figcaption>
+      </figure>
+    </div>
+  </section>
+</Base>

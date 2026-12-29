@@ -1,0 +1,17 @@
+{
+  "name": "openstrack-website",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "izanmaizan (https://github.com/izanmaizan)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource/ubuntu": "^6.0.0",
+    "astro": "^7.5.4",
+    "sharp": "^0.35.6"
+  }
+}

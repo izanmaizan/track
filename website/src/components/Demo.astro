@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets';
+import crab from '../crab.png';
+
+const circle = 'M118 24 C100 15 84 28 84 52 C84 78 99 91 116 88 C134 85 139 66 137 48 C135 31 126 22 108 21';
+---
+
+<track-demo>
+  <div class="screen-area">
+    <Image class="crab" src={crab} alt="" width={210} loading="eager" />
+    <div class="screen">
+      <svg viewBox="0 0 164.6 100" role="img" aria-label="A screen showing a slide with a bar chart. Ink you draw on the trackpad below appears here in the same place.">
+        <rect width="164.6" height="100" fill="#fdfcfa"></rect>
+        <rect x="14" y="13" width="44" height="5" rx="1" fill="#1e1c1a"></rect>
+        <rect x="14" y="22" width="30" height="2.6" rx="1" fill="#c9c2b8"></rect>
+        <g fill="#dcd5ca">
+          <rect x="24" y="66" width="17" height="18"></rect>
+          <rect x="49" y="56" width="17" height="28"></rect>
+          <rect x="74" y="61" width="17" height="23"></rect>
+          <rect x="102" y="34" width="17" height="50" fill="#8c8377"></rect>
+        </g>
+        <rect x="14" y="84" width="132" height="0.7" fill="#8c8377"></rect>
+        <g id="ink" fill="none" stroke="#d9502f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path class="example" d={circle} pathLength="1"></path>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="deck">
+    <div class="pad">
+      <svg viewBox="0 0 164.6 100" aria-hidden="true"><use href="#ink"></use></svg>
+      <span class="hint">Draw here</span>
+    </div>
+  </div>
+  <div class="demo-tools">
+    <p>This is how TRACK works: the trackpad is the screen, only smaller.</p>
+    <button type="button" data-action="example">Show an example</button>
+    <button type="button" data-action="clear">Clear</button>
+  </div>
+</track-demo>
+
+<script>
+  class TrackDemo extends HTMLElement {
+    connectedCallback() {
+      const pad = this.querySelector<HTMLElement>('.pad')!;
+      const ink = this.querySelector<SVGGElement>('#ink')!;
+      const example = ink.querySelector<SVGPathElement>('.example')!;
+      let points: [number, number][] = [];
+      let path: SVGPathElement | null = null;
+
+      const position = (event: PointerEvent): [number, number] => {
+        const box = pad.getBoundingClientRect();
+        const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
+        return [clamp((event.clientX - box.left) / box.width) * 164.6, clamp((event.clientY - box.top) / box.height) * 100];
+      };
+      const draw = () => {
+        const [first, ...rest] = points;
+        let d = `M${first[0]} ${first[1]}`;
+        rest.forEach(([x, y], i) => {
+          const [px, py] = points[i];
+          d += `Q${px} ${py} ${(px + x) / 2} ${(py + y) / 2}`;
+        });
+        const [x, y] = points[points.length - 1];
+        path?.setAttribute('d', `${d}L${x} ${y}`);
+      };
+      const clear = () => {
+        ink.replaceChildren();
+        path = null;
+      };
+
+      pad.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || path) return;
+        event.preventDefault();
+        example.remove();
+        this.classList.add('used');
+        pad.setPointerCapture(event.pointerId);
+        path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        points = [position(event)];
+        ink.append(path);
+        draw();
+      });
+      pad.addEventListener('pointermove', (event) => {
+        if (!path || !pad.hasPointerCapture(event.pointerId)) return;
+        points.push(...(event.getCoalescedEvents?.() ?? [event]).map(position));
+        draw();
+      });
+      const end = () => (path = null);
+      pad.addEventListener('pointerup', end);
+      pad.addEventListener('pointercancel', end);
+      this.querySelector('[data-action=clear]')!.addEventListener('click', clear);
+      this.querySelector('[data-action=example]')!.addEventListener('click', () => {
+        clear();
+        ink.append(example);
+      });
+    }
+  }
+  customElements.define('track-demo', TrackDemo);
+</script>
