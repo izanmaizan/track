@@ -201,7 +201,7 @@ TRACK is free. Donations go toward Apple notarization, so the app opens without 
 
 <a href="https://saweria.co/izanmaizan"><img src="docs/images/saweria-qr.svg" alt="QR code that opens saweria.co/izanmaizan" width="180"></a>
 
-<img src="docs/images/logos/saweria.svg" alt="" height="28" align="top"> Scan the code or open [saweria.co/izanmaizan](https://saweria.co/izanmaizan), then pay with QRIS or another Indonesian payment method.
+<img src="docs/images/logos/saweria.svg" alt="" height="28" align="top"> Scan the code with your phone camera, not a banking app, or open [saweria.co/izanmaizan](https://saweria.co/izanmaizan), then pay with QRIS or another Indonesian payment method.
 
 ## License
 

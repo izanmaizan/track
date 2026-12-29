@@ -17,6 +17,7 @@ import Ubuntu from '../logos/ubuntu.svg';
 import Windows from '../logos/windows.svg';
 import Hero from '../components/Hero.astro';
 import PageInk from '../components/PageInk.astro';
+import Supporters from '../components/Supporters.astro';
 import Tour from '../components/Tour.astro';
 import Base from '../layouts/Base.astro';
 import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../links';
@@ -205,21 +206,24 @@ cargo run --release</code></pre>
   </section>
 
   <section id="donate" class="donate wrap">
+    <Supporters />
     <div>
       <h2>Keep TRACK free</h2>
       <p class="lead">
         Donations go toward Apple notarization, so the app opens without a warning, and toward testing on Windows and
         Linux.
       </p>
-      <Image class="coffee" src={coffee} alt="The TRACK crab raising a coffee mug with the GitHub logo on it" width={320} densities={[1, 2]} />
       <div class="actions">
-        <a class="button" href={sponsors}><GitHub width={18} height={18} />Buy me a coffee on GitHub</a>
+        <span class="perch">
+          <a class="button" href={sponsors}><GitHub width={18} height={18} />Buy me a coffee on GitHub</a>
+          <Image src={coffee} alt="The TRACK crab standing on the button, raising a coffee mug with the GitHub logo on it" width={104} densities={[1, 2, 3]} />
+        </span>
         <a href={saweria}>Donate on Saweria</a>
       </div>
     </div>
     <a class="qr" href={saweria}>
       <img src={qr} alt="QR code that opens saweria.co/izanmaizan" width="200" height="200" loading="lazy" />
-      <span><strong><img src={saweriaLogo} alt="" width="36" height="36" />Saweria</strong>Scan, choose an amount and pay with QRIS. Saweria is an Indonesian service.</span>
+      <span><strong><img src={saweriaLogo} alt="" width="36" height="36" />Saweria</strong>Scan with your phone camera, not a banking app. It opens Saweria, where you choose an amount and pay with QRIS.</span>
     </a>
   </section>
   <PageInk />

@@ -1,0 +1,35 @@
+<supporter-list class="supporters" hidden>
+  <h3>Supporters</h3>
+  <p>Nobody is here yet. Donate on Saweria and your first name and message appear in this spot.</p>
+  <ul hidden></ul>
+  <p class="small">Only your first name, the first letters of your email and your message are shown.</p>
+</supporter-list>
+
+<script>
+  type Donation = { name: string; email: string; message: string; date: string };
+
+  class SupporterList extends HTMLElement {
+    async connectedCallback() {
+      const donations: Donation[] | null = await fetch('/api/donations')
+        .then((answer) => (answer.ok ? answer.json() : null))
+        .catch(() => null);
+      if (!donations) return;
+      this.hidden = false;
+      if (!donations.length) return;
+      const list = this.querySelector('ul')!;
+      const add = (parent: Element, tag: string, text: string) => {
+        parent.appendChild(document.createElement(tag)).textContent = text;
+      };
+      for (const { name, email, message, date } of donations) {
+        const item = list.appendChild(document.createElement('li'));
+        if (message) add(item, 'q', message);
+        add(item, 'strong', name);
+        const day = new Date(date).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+        add(item, 'span', [email, day].filter(Boolean).join(', '));
+      }
+      list.hidden = false;
+      this.querySelector('p')!.hidden = true;
+    }
+  }
+  customElements.define('supporter-list', SupporterList);
+</script>
