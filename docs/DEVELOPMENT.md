@@ -30,3 +30,9 @@ egui 0.38.1 asks for a font crate version that was never published. TRACK depend
 Dependencies are optimized in development builds, because tessellation runs on every frame of a stroke and is too slow without it.
 
 `resvg` and `svg2pdf` must use the same version of `usvg`, so Dependabot leaves `resvg` alone. Update the two together by hand.
+
+## Supporters on the website
+
+`website/api/donations.js` receives donations from the Saweria webhook and lists the six newest on the website. It checks the signature, masks the name and email, and stores only the masked copy. Messages with links or contact details are left out.
+
+The Vercel project needs a public Blob store connected to it, which sets `BLOB_STORE_ID`, and the secret `SAWERIA_STREAM_KEY` with the stream key from the Saweria dashboard. Without them the function answers 503 and the website hides the list. Run its tests with `npm test` in `website`.

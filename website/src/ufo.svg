@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 0 244 182" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 28 272 152" fill="none">
   <path class="beam" d="M86 128L64 178h84l-22-50z" fill="#d9502f" opacity=".1"/>
   <g class="body">
     <path d="M47 101C31 99 24 88 27 75M165 101c16-2 23-13 20-26" stroke="#b73a23" stroke-width="9" stroke-linecap="round"/>
@@ -13,12 +13,5 @@
     <circle cx="90" cy="77" r="2.3" fill="#fff"/><circle cx="126" cy="77" r="2.3" fill="#fff"/>
     <ellipse cx="106" cy="98" rx="7" ry="8.5" fill="#7d2314"/><path d="M100.5 102.5c3-3 8-3 11 0-2 5-9 5-11 0z" fill="#f08a6c"/>
   </g>
-  <g stroke="#151413" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M213 34l10-28 10 28M217 24h12M243 6v28M147 30V9l17-5v22M221 70V54l10 5"/>
-    <g fill="#151413" stroke="none">
-      <ellipse cx="142.5" cy="30.5" rx="6" ry="4.5" transform="rotate(-18 142.5 30.5)"/>
-      <ellipse cx="159.5" cy="26.5" rx="6" ry="4.5" transform="rotate(-18 159.5 26.5)"/>
-      <ellipse cx="216.5" cy="70.5" rx="5.5" ry="4.200" transform="rotate(-18 216.5 70.5)"/>
-    </g>
-  </g>
+  <g class="voice-bars" stroke="#151413" stroke-width="6" stroke-linecap="round"><path d="M216 80v16"/><path d="M228 68v40"/><path d="M240 54v68"/><path d="M252 72v32"/><path d="M264 62v52"/><path d="M276 81v14"/></g>
 </svg>
