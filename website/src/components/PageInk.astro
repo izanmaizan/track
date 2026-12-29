@@ -117,10 +117,13 @@ const colors = [
       document.querySelectorAll('[data-draw-page]').forEach((b) => b.addEventListener('click', () => toggle(true)));
 
       const safari = /^((?!chrome|chromium|android).)*safari/i.test(navigator.userAgent);
-      const shortcut = /Mac/.test(navigator.platform) && !safari;
+      const system = document.documentElement.dataset.system;
+      const shortcut = system !== 'other' && !safari;
+      const pressed = (event: KeyboardEvent) =>
+        system === 'mac' ? event.altKey && event.code === 'Tab' : event.ctrlKey && event.shiftKey && event.code === 'KeyA';
       if (shortcut) document.documentElement.classList.add('has-shortcut');
       addEventListener('keydown', (event) => {
-        if (shortcut && event.altKey && event.code === 'Tab') {
+        if (shortcut && pressed(event)) {
           event.preventDefault();
           toggle(!active());
         } else if (!active()) return;

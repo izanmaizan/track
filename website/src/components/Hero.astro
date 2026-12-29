@@ -19,7 +19,8 @@ const version = cargo.match(/^version = "(.+)"/m)?.[1];
     const agent = navigator.userAgent;
     const phone = /Android|iPhone|iPad|CrOS/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
     const system = /Windows/.test(agent) ? 'windows' : /Macintosh/.test(agent) ? 'mac' : /Linux/.test(agent) ? 'linux' : 'other';
-    document.documentElement.dataset.system = phone ? 'other' : system;
+    const asked = new URLSearchParams(location.search).get('system');
+    document.documentElement.dataset.system = ['mac', 'windows', 'linux', 'other'].includes(asked) ? asked : phone ? 'other' : system;
   }
 </script>
 

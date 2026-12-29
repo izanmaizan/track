@@ -32,6 +32,8 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
   <section class="desktop wrap">
     <h2>It works on the open screen, not in a window</h2>
     <Image src={desktop} alt="Ink drawn over a macOS desktop: a circle around a coastline on the wallpaper, an arrow and the word wow, with the TRACK toolbar above" widths={[640, 1120, 2000]} sizes="(min-width: 1180px) 1120px, 94vw" />
+    <p class="note" data-for="windows">The picture shows macOS. On Windows you draw over the screen with your mouse.</p>
+    <p class="note" data-for="linux">The picture shows macOS. On Linux, TRACK draws over the screen on X11, with a compositor such as picom.</p>
   </section>
 
   <section class="page-draw wrap">
@@ -43,7 +45,7 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
       </p>
       <p class="actions">
         <button type="button" class="button" data-draw-page>Draw on this page</button>
-        <span class="shortcut">or press <kbd>Option</kbd> <kbd>Tab</kbd>, as in the app</span>
+        <span class="shortcut">or press <span data-for="mac other"><kbd>Option</kbd> <kbd>Tab</kbd></span><span data-for="windows linux"><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>A</kbd></span>, as in the app</span>
       </p>
     </div>
   </section>
@@ -53,7 +55,7 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
     <p class="lead">Whatever its size, the whole surface covers the whole drawing area. On a tablet, the screen itself is the pen.</p>
     <figure>
       <video src="/pads.mp4" poster="/pads.jpg" width="1280" height="570" aria-label="Illustration: three laptops and a tablet, each with a finger drawing. The line on each trackpad appears larger on the screen above it" muted loop playsinline disablepictureinpicture preload="none" data-background></video>
-      <figcaption>An illustration of where TRACK is going, not a recording. Today, finger drawing works on macOS.</figcaption>
+      <figcaption>An illustration of where TRACK is going, not a recording. <span data-for="mac other">Today, finger drawing works on macOS.</span><span data-for="windows linux">Finger drawing works on macOS today and is planned for your system. Until then, you draw with the mouse.</span></figcaption>
     </figure>
   </section>
 
@@ -62,8 +64,9 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
   <section id="ai" class="voice">
     <div class="wrap">
       <h2>Say it, and TRACK writes it</h2>
-      <p class="lead">Press <kbd>M</kbd> and talk. Your words appear next to your drawing, on the open screen or on the canvas.</p>
-      <p class="note">Voice works on macOS. If your Mac knows the language, the sound stays on it. For other languages, such as Indonesian, macOS asks Apple's servers, and only after you allow that in Settings.</p>
+      <p class="lead"><span data-for="windows linux">On a Mac, press</span><span data-for="mac other">Press</span> <kbd>M</kbd> and talk. Your words appear next to your drawing, on the open screen or on the canvas.</p>
+      <p class="note" data-for="windows linux">Voice works on macOS only for now. On your system, press <kbd>T</kbd> and type the words where you want them.</p>
+      <p class="note" data-for="mac other">Voice works on macOS. If your Mac knows the language, the sound stays on it. For other languages, such as Indonesian, macOS asks Apple's servers, and only after you allow that in Settings.</p>
     </div>
     <video src="/voice.mp4" poster="/voice.jpg" width="1280" height="320" aria-hidden="true" tabindex="-1" muted loop playsinline disablepictureinpicture preload="none" data-background></video>
   </section>
@@ -74,7 +77,7 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
     <div class="connect">
       <div>
         <p class="lead">
-          Press <kbd>I</kbd> and type or say what you need, such as "draw a login flow". Claude draws it on your canvas or
+          Press <kbd>I</kbd> and type <span data-for="mac other">or say</span> what you need, such as "draw a login flow". Claude draws it on your canvas or
           over your screen. It can also tidy a rough sketch, or turn it into Mermaid code.
         </p>
         <p class="note">
@@ -83,20 +86,33 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
       </div>
       <div>
         <p>Other AI apps can draw through <a href="https://modelcontextprotocol.io">MCP</a>. Turn on <strong>Let AI assistants draw</strong> in Settings, then connect the app. From a Claude Code terminal:</p>
-        <copy-code>
+        <copy-code data-for="mac other">
           <pre><code>claude mcp add --scope user track -- /Applications/TRACK.app/Contents/MacOS/track mcp</code></pre>
           <button type="button" class="text">Copy</button>
         </copy-code>
+        <copy-code data-for="windows">
+          <pre><code>claude mcp add --scope user track -- C:\TRACK\track.exe mcp</code></pre>
+          <button type="button" class="text">Copy</button>
+        </copy-code>
+        <copy-code data-for="linux">
+          <pre><code>claude mcp add --scope user track -- ~/track/track mcp</code></pre>
+          <button type="button" class="text">Copy</button>
+        </copy-code>
+        <p class="note" data-for="windows linux">Change the path to the folder where you unpacked TRACK.</p>
         <p class="note">Voice works on macOS. Asking AI from inside TRACK has been tried on macOS only so far; drawing through MCP also on Windows and Linux.</p>
       </div>
     </div>
   </section>
 
   <section class="find wrap">
-    <h2>Find what you wrote by hand</h2>
+    <h2><span data-for="mac other">Find what you wrote by hand</span><span data-for="windows linux">Find what you wrote</span></h2>
     <div>
-      <p class="lead">Press <kbd>Cmd</kbd> <kbd>F</kbd> on the canvas and type a word. TRACK goes to it, whether you typed it or wrote it with your finger.</p>
-      <p class="note">Handwriting is read by macOS on your Mac, and nothing is sent anywhere.</p>
+      <p class="lead">
+        Press <span data-for="mac"><kbd>Cmd</kbd></span><span data-for="windows linux"><kbd>Ctrl</kbd></span><span data-for="other"><kbd>Cmd</kbd> or <kbd>Ctrl</kbd></span> <kbd>F</kbd> on the canvas and type a word.{' '}
+        <span data-for="mac other">TRACK goes to it, whether you typed it or wrote it with your finger.</span><span data-for="windows linux">TRACK goes to the text you typed.</span>
+      </p>
+      <p class="note" data-for="windows linux">Finding words written by hand works on macOS only for now.</p>
+      <p class="note" data-for="mac other">Handwriting is read by macOS on your Mac, and nothing is sent anywhere.</p>
     </div>
   </section>
 
@@ -156,10 +172,24 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
         <summary>Does anything leave my computer?</summary>
         <p>
           Not unless you turn it on. If you ask Claude or let another AI assistant draw, your request and the drawing
-          go to the service behind it. Handwriting search stays on your Mac. If you allow Apple's servers for voice, macOS sends them the sound while you dictate.
+          go to the service behind it. <span data-for="mac other">Handwriting search stays on your Mac. If you allow Apple's servers for voice, macOS sends them the sound while you dictate.</span>
         </p>
       </details>
-      <details>
+      <details data-for="windows">
+        <summary>Windows warns me about the app. What now?</summary>
+        <p>
+          TRACK is not signed yet, so Windows may stop it the first time. Choose More info, then Run anyway. You can
+          also <a href={`${repo}#build-from-source`}>build it yourself</a>.
+        </p>
+      </details>
+      <details data-for="linux">
+        <summary>Does it work on Wayland?</summary>
+        <p>
+          Not for drawing over other windows, because Wayland does not let TRACK stay above them. Use an X11 session
+          with a compositor such as picom. The <a href={doc('platforms/linux/README.md')}>Linux page</a> lists what was tried.
+        </p>
+      </details>
+      <details data-for="mac other">
         <summary>macOS says it cannot verify the app. What now?</summary>
         <p>
           Apple has not notarized TRACK yet. After the first attempt to open it, go to System Settings, Privacy &amp;
@@ -170,7 +200,7 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
         <summary>Can I use it as a pen tablet in Photoshop or Krita?</summary>
         <p>No. Those apps accept pen input only from a device driver. It is on the <a href={doc('ROADMAP.md')}>roadmap</a> for later.</p>
       </details>
-      <details>
+      <details data-for="mac other">
         <summary>Why is the drawing area not always the full screen?</summary>
         <p>
           It keeps the proportions of your trackpad, so a circle you draw stays a circle. Press Space twice and hold the

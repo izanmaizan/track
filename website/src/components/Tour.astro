@@ -4,7 +4,7 @@ import canvas from '../../../docs/images/canvas.png';
 
 const stops = [
   { name: 'Draw over any app', text: 'On every display. Another mode lets your clicks through to the app underneath.', at: [105, 79, 112, 34] },
-  { name: 'Press harder, draw wider', text: 'Click and drag on a Force Touch trackpad and the pen follows the pressure.', at: [390, 672, 330, 190] },
+  { name: 'Press harder, draw wider', text: 'Click and drag on a Force Touch trackpad and the pen follows the pressure.', elsewhere: { name: 'Thin or thick', text: 'Set the width in the toolbar, and each tool keeps its own.' }, at: [390, 672, 330, 190] },
   { name: 'Never run out of paper', text: 'The canvas has no edges. Zoom, pan, pick dots, a grid or lines. It saves by itself.', at: [1489, 79, 62, 36] },
   { name: 'Take it with you', text: 'Export PNG or SVG with a transparent background, or PDF from the canvas.', at: [258, 79, 76, 34] },
 ];
@@ -19,8 +19,11 @@ const stops = [
   <ul>
     {stops.map((stop) => (
       <li>
-        <button type="button" data-at={stop.at.join(' ')} aria-pressed="false">{stop.name}</button>
-        <p>{stop.text}</p>
+        <button type="button" data-at={stop.at.join(' ')} aria-pressed="false">
+          {stop.elsewhere ? <><span data-for="mac other">{stop.name}</span><span data-for="windows linux">{stop.elsewhere.name}</span></> : stop.name}
+        </button>
+        <p data-for={stop.elsewhere && 'mac other'}>{stop.text}</p>
+        {stop.elsewhere && <p data-for="windows linux">{stop.elsewhere.text}</p>}
       </li>
     ))}
   </ul>

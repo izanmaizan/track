@@ -33,6 +33,6 @@ Dependencies are optimized in development builds, because tessellation runs on e
 
 ## Supporters on the website
 
-`website/api/donations.js` receives donations from the Saweria webhook and lists the six newest on the website. It checks the signature, masks the name and email, and stores only the masked copy. Messages with links or contact details are left out.
+`website/api/donations.js` receives donations from the Saweria webhook and lists the 30 newest on the website, which shows them in turns when there are more than ten. It checks the signature, masks the name and email, and stores only the masked copy. Messages with links or contact details are left out.
 
 The Vercel project needs a public Blob store connected to it, which sets `BLOB_STORE_ID`, and the secret `SAWERIA_STREAM_KEY` with the stream key from the Saweria dashboard. Without them the function answers 503 and the website hides the list. Run its tests with `npm test` in `website`.

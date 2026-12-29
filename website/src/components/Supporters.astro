@@ -1,14 +1,35 @@
 <supporter-list class="supporters" hidden>
   <h3>Supporters</h3>
   <p>Nobody is here yet. Donate on Saweria and your first name and message appear in this spot.</p>
-  <ul hidden></ul>
-  <p class="small">Only your first name, the first letters of your email and your message are shown.</p>
+  <div class="turns" hidden></div>
+  <p class="small">Only your first name, the first letters of your email and your message are shown. <button type="button" class="text" hidden>Pause</button></p>
+  <template>
+    <svg viewBox="0 0 64 56" aria-hidden="true">
+      <g class="dark">
+        <path d="M15 37L7 41 5 50M20 42l-6 5-1 7M49 37l8 4 2 9M44 42l6 5 1 7M15 29L9 22M49 29l6-7" />
+      </g>
+      <path class="body" d="M9 24C2 21 1 11 7 6c1 4 2 6 4 7 0-4 1-7 4-9 4 6 3 17-6 20zM55 24c7-3 8-13 2-18-1 4-2 6-4 7 0-4-1-7-4-9-4 6-3 17 6 20z" />
+      <path class="body" d="M10 31l3-9 5 2 2-7 6 3 6-6 6 6 6-3 2 7 5-2 3 9c-2 10-11 16-22 16S12 41 10 31z" />
+      <path class="shade" d="M10 31c2 10 11 16 22 16s20-6 22-16c-4 7-12 11-22 11S14 38 10 31z" />
+      <circle cx="25" cy="29" r="3.6" /><circle cx="39" cy="29" r="3.6" />
+      <circle class="light" cx="26.200" cy="27.700" r="1.200" /><circle class="light" cx="40.200" cy="27.700" r="1.200" />
+      <path class="mouth" />
+    </svg>
+  </template>
 </supporter-list>
 
 <script>
   type Donation = { name: string; email: string; message: string; date: string };
 
+  const shells = ['#d9502f', '#e8912d', '#d9a514', '#5b9e48', '#23967f', '#2f86c9', '#5a63d6', '#8f56cf', '#cf4f9b'];
+  const mouths = ['M28 35q4 4 8 0', 'M29 35h6a3 3.500 0 0 1-6 0z', 'M29 36.500h6', 'M28 35q2 3 4 0q2 3 4 0'];
+  const together = 10;
+  const group = 6;
+  const pause = 7000;
+
   class SupporterList extends HTMLElement {
+    recent: string[] = [];
+
     async connectedCallback() {
       const donations: Donation[] | null = await fetch('/api/donations')
         .then((answer) => (answer.ok ? answer.json() : null))
@@ -16,19 +37,63 @@
       if (!donations) return;
       this.hidden = false;
       if (!donations.length) return;
-      const list = this.querySelector('ul')!;
-      const add = (parent: Element, tag: string, text: string) => {
-        parent.appendChild(document.createElement(tag)).textContent = text;
-      };
-      for (const { name, email, message, date } of donations) {
-        const item = list.appendChild(document.createElement('li'));
-        if (message) add(item, 'q', message);
-        add(item, 'strong', name);
-        const day = new Date(date).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-        add(item, 'span', [email, day].filter(Boolean).join(', '));
+
+      const turns = this.querySelector<HTMLElement>('.turns')!;
+      const items = donations.toReversed().map((donation) => this.item(donation)).reverse();
+      const size = donations.length > together ? group : donations.length;
+      for (let i = 0; i < donations.length; i += size) {
+        const list = turns.appendChild(document.createElement('ul'));
+        list.append(...items.slice(i, i + size));
       }
-      list.hidden = false;
+      turns.hidden = false;
       this.querySelector('p')!.hidden = true;
+      if (turns.children.length > 1) this.takeTurns([...turns.children] as HTMLElement[]);
+    }
+
+    item({ name, email, message, date }: Donation) {
+      const item = document.createElement('li');
+      const add = (tag: string, text: string) => {
+        item.appendChild(document.createElement(tag)).textContent = text;
+      };
+      item.append(this.crab([name, email, message, date].join()));
+      if (message) add('q', message);
+      add('strong', name);
+      const day = new Date(date).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+      add('span', [email, day].filter(Boolean).join(', '));
+      return item;
+    }
+
+    crab(seed: string) {
+      const crab = this.querySelector('template')!.content.firstElementChild!.cloneNode(true) as SVGElement;
+      let hash = 2166136261;
+      for (const letter of seed) hash = Math.imul(hash ^ letter.codePointAt(0)!, 16777619);
+      hash = (hash ^ (hash >>> 15)) >>> 0;
+      const free = shells.filter((shell) => !this.recent.includes(shell));
+      const shell = free[hash % free.length];
+      this.recent = [shell, ...this.recent].slice(0, 5);
+      crab.style.setProperty('--shell', shell);
+      crab.querySelector('.mouth')!.setAttribute('d', mouths[(hash >>> 8) % mouths.length]);
+      return crab;
+    }
+
+    takeTurns(lists: HTMLElement[]) {
+      const button = this.querySelector('button')!;
+      let now = 0;
+      let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const show = () => lists.forEach((list, i) => (list.inert = i !== now));
+      const label = () => (button.textContent = paused ? 'Show the others in turn' : 'Pause');
+      button.addEventListener('click', () => {
+        paused = !paused;
+        label();
+      });
+      setInterval(() => {
+        if (paused || document.hidden || this.matches(':hover')) return;
+        now = (now + 1) % lists.length;
+        show();
+      }, pause);
+      show();
+      label();
+      button.hidden = false;
     }
   }
   customElements.define('supporter-list', SupporterList);

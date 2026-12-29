@@ -1,7 +1,7 @@
 import { get, list, put } from '@vercel/blob';
 import { fileFor, forDisplay, isFromSaweria, isTest, isValid } from '../src/donations.js';
 
-const shown = 6;
+const shown = 30;
 const latest = 'latest.json';
 
 const read = async (path) => {
@@ -27,7 +27,7 @@ async function refresh() {
 export async function GET() {
   if (!process.env.BLOB_STORE_ID || !process.env.SAWERIA_STREAM_KEY) return new Response('Not set up', { status: 503 });
   const donations = (await read(latest)) ?? (await refresh());
-  return Response.json(donations, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600' } });
+  return Response.json(donations, { headers: { 'Cache-Control': 'public, s-maxage=60' } });
 }
 
 export async function POST(request) {
