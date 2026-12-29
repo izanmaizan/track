@@ -191,3 +191,8 @@ footer.site p:nth-child(3) { grid-column: 1 / -1; }
   html { scroll-behavior: auto; }
   .toolbar { animation: none; }
 }
+
+html:not([data-system='mac']) [data-for='mac'],
+html:not([data-system='windows']) [data-for='windows'],
+html:not([data-system='linux']) [data-for='linux'],
+html[data-system]:not([data-system='other']) [data-for='other'] { display: none; }
