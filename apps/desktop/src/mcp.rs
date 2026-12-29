@@ -122,7 +122,8 @@ fn tools() -> Value {
         {
             "name": "draw",
             "title": "Draw and write",
-            "description": "Adds ink and text to TRACK. All items of one call are undone together. \
+            "description": "Adds ink and text to TRACK, and takes away the items listed in remove. \
+                One undo takes back the whole call. \
                 Coordinates are points in the space reported by get_drawing.",
             "inputSchema": {
                 "type": "object",
@@ -189,7 +190,7 @@ fn tools() -> Value {
                 },
             },
             "annotations": {
-                "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false,
+                "readOnlyHint": false, "destructiveHint": true, "openWorldHint": false,
             },
         },
         {

@@ -63,6 +63,7 @@ Source files carry no comments. Reasons that the code cannot show are listed her
 - `Ask::start` runs the user's own Claude Code, so TRACK holds no API key. The flags take away its built-in tools, other MCP servers and the user's settings. The Mermaid request may only look.
 - `folders` adds the usual install places, because an app opened from Finder gets a short PATH.
 - `seen` holds the items of the last `get_drawing`. An index in `remove` points there, so a change made by the user in between cannot make it hit another item.
+- `show_message` shows an answer from Claude without logging it, because it can repeat what is in the drawing.
 - `asking_permission` lets clicks through the overlay until the system dialogs are answered.
 - `groups` reads nearby strokes as one picture. One picture of the whole canvas would make the words too small.
 - `read_handwriting` keeps several guesses per line and skips language correction, which would bend Indonesian words into English ones.

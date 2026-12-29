@@ -354,6 +354,10 @@ impl App {
     fn say(&mut self, text: impl Into<String>, file: Option<PathBuf>) {
         let text = text.into();
         tracing::info!("{text}");
+        self.show_message(text, file);
+    }
+
+    fn show_message(&mut self, text: String, file: Option<PathBuf>) {
         self.message = Some((text, file));
         self.message_until = Some(Instant::now() + MESSAGE_TIME);
         self.redraw_all();
@@ -1087,7 +1091,7 @@ impl ApplicationHandler<AppEvent> for App {
             AppEvent::Answered(id, answer) => {
                 if let Some(reply) = self.ask.as_mut().and_then(|ask| ask.finish(id, &answer)) {
                     self.ask = None;
-                    self.say(reply, None);
+                    self.show_message(reply, None);
                 }
                 self.redraw_all();
             }
