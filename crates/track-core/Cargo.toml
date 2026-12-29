@@ -13,5 +13,5 @@ serde.workspace = true
 thiserror.workspace = true
 lyon_tessellation = "1"
 svg2pdf = { version = "0.13", default-features = false, features = ["text"] }
-resvg = { version = "0.45", default-features = false, features = ["text"] }
+resvg = { version = "0.51", default-features = false, features = ["text"] }
 i_triangle = "0.54.0"
