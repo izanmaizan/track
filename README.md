@@ -106,9 +106,9 @@ Space works from other apps only with Input Monitoring permission. On Windows an
 
 ## Where it is going
 
-<img src="docs/images/vision.jpg" alt="Illustration of the goal: three laptops and a tablet, each with a finger drawing. The line on each trackpad appears larger on the screen above it" width="100%">
+<img src="docs/images/vision.gif" alt="Illustration of the goal: three laptops and a tablet, each with a finger drawing. The line on each trackpad appears larger on the screen above it" width="100%">
 
-On every system, the whole trackpad is the pen and it covers the whole drawing area. On a tablet, the screen itself is. The picture shows the goal, not the current state. The [roadmap](ROADMAP.md) has the steps, and most of them are open for anyone to take.
+On every system, the whole trackpad is the pen and it covers the whole drawing area. On a tablet, the screen itself is. The animation is an illustration of the goal, not a recording of the app. The [roadmap](ROADMAP.md) has the steps, and most of them are open for anyone to take.
 
 | Platform | Canvas | Draw on screen | Trackpad as drawing area |
 | --- | --- | --- | --- |
@@ -153,4 +153,4 @@ TRACK is free. If it is useful to you, you can [buy me a coffee](https://buymeac
 
 TRACK was created by [izanmaizan](https://github.com/izanmaizan) and is available under the [MIT License](LICENSE).
 
-The crab is an original character inspired by [Ferris](https://rustacean.net), the mascot of the Rust community. TRACK is not affiliated with the Rust Foundation. The mascot and the device illustrations were made with Gemini. The desktop and canvas pictures show the real app with sample drawings; the desktop one is put together from separate captures of the wallpaper and the TRACK windows.
+The crab is an original character inspired by [Ferris](https://rustacean.net), the mascot of the Rust community. TRACK is not affiliated with the Rust Foundation. The mascot and the device illustrations were made with Gemini and Google Flow. The desktop and canvas pictures show the real app with sample drawings; the desktop one is put together from separate captures of the wallpaper and the TRACK windows.

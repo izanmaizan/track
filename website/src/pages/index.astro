@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import desktop from '../../../docs/images/desktop.jpg';
-import pads from '../../../docs/images/vision.jpg';
 import Hero from '../components/Hero.astro';
 import PageInk from '../components/PageInk.astro';
 import Tour from '../components/Tour.astro';
@@ -40,8 +39,8 @@ import { coffee, doc, firstIssues, releases, repo, report, saweria } from '../li
     <h2>Your trackpad is the pen</h2>
     <p class="lead">Whatever its size, the whole surface covers the whole drawing area. On a tablet, the screen itself is the pen.</p>
     <figure>
-      <Image src={pads} alt="Illustration: three laptops and a tablet, each with a finger drawing. The line on each trackpad appears larger on the screen above it" widths={[640, 1120, 1600]} sizes="(min-width: 1180px) 1120px, 94vw" />
-      <figcaption>Where TRACK is going. Today, finger drawing works on macOS.</figcaption>
+      <video src="/pads.mp4" poster="/pads.jpg" width="1280" height="570" aria-label="Illustration: three laptops and a tablet, each with a finger drawing. The line on each trackpad appears larger on the screen above it" muted playsinline controls preload="none" data-play-once></video>
+      <figcaption>An illustration of where TRACK is going, not a recording. Today, finger drawing works on macOS.</figcaption>
     </figure>
     <div class="scroll" tabindex="0" role="region" aria-label="Platform support">
       <table>
@@ -150,4 +149,17 @@ cargo run --release</code></pre>
     }
   }
   customElements.define('copy-code', CopyCode);
+
+  const video = document.querySelector<HTMLVideoElement>('[data-play-once]')!;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        video.play().catch(() => {});
+      },
+      { threshold: 0.6 },
+    );
+    seen.observe(video);
+  }
 </script>
