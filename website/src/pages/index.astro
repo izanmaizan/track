@@ -73,21 +73,29 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
     <div class="connect">
       <div>
         <p class="lead">
-          Describe a diagram, and the assistant draws it on your canvas or over your screen. TRACK
-          speaks <a href="https://modelcontextprotocol.io">MCP</a>, the open protocol AI apps use to reach other programs.
+          Press <kbd>I</kbd> and type or say what you need, such as "draw a login flow". Claude draws it on your canvas or
+          over your screen. It can also tidy a rough sketch, or turn it into Mermaid code.
         </p>
         <p class="note">
-          It is off until you turn it on. The assistant can see the ink in TRACK, never your screen, and one undo removes what it drew.
+          It is off until you turn it on. Claude can see the ink in TRACK, never your screen or your files, and one undo removes what it drew. You need Claude Code, logged in with your own account.
         </p>
       </div>
       <div>
-        <p>Turn on <strong>Let AI assistants draw</strong> in Settings, then connect your assistant. For Claude Code:</p>
+        <p>Other AI apps can draw through <a href="https://modelcontextprotocol.io">MCP</a>. Turn on <strong>Let AI assistants draw</strong> in Settings, then connect the app. From a Claude Code terminal:</p>
         <copy-code>
           <pre><code>claude mcp add --scope user track -- /Applications/TRACK.app/Contents/MacOS/track mcp</code></pre>
           <button type="button" class="text">Copy</button>
         </copy-code>
         <p class="note">Voice and AI are new and come with the next release. To try them today, <a href={`${repo}#build-from-source`}>build TRACK from source</a>.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="find wrap">
+    <h2>Find what you wrote by hand</h2>
+    <div>
+      <p class="lead">Press <kbd>Cmd</kbd> <kbd>F</kbd> on the canvas and type a word. TRACK goes to it, whether you typed it or wrote it with your finger.</p>
+      <p class="note">Handwriting is read by macOS on your Mac, and nothing is sent anywhere. This comes with the next release too.</p>
     </div>
   </section>
 
@@ -146,8 +154,8 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
       <details>
         <summary>Does anything leave my computer?</summary>
         <p>
-          Not unless you turn it on. If you let an AI assistant draw, the drawing it reads goes to the service behind
-          that assistant. If you allow Apple's servers for voice, macOS sends them the sound while you dictate.
+          Not unless you turn it on. If you ask Claude or let another AI assistant draw, your request and the drawing
+          go to the service behind it. Handwriting search stays on your Mac. If you allow Apple's servers for voice, macOS sends them the sound while you dictate.
         </p>
       </details>
       <details>

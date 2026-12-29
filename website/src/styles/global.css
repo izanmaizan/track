@@ -54,7 +54,7 @@ h1 { font-size: 10.4cqi; line-height: 1.06; letter-spacing: -0.04em; padding-inl
 .hero > .intro, .hero > .try { align-self: start; }
 .try { min-height: 6.5rem; color: var(--soft); }
 
-.page-draw, .questions, .contribute { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 1.5rem 4rem; }
+.page-draw, .find, .questions, .contribute { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 1.5rem 4rem; }
 .desktop { padding-block: 4rem; border-top: 1px solid var(--line); }
 .desktop img, figure video { display: block; width: 100%; height: auto; border-radius: 12px; }
 .desktop img { margin-top: 2.2rem; }
@@ -103,6 +103,8 @@ video { pointer-events: none; }
 .voice video { display: block; width: max(100%, 56rem); height: auto; margin-block: -2.5rem -3.5rem; mix-blend-mode: multiply; }
 .assistants { padding-block: 3rem 5rem; }
 .assistants video { display: block; width: 100%; height: auto; margin-block: 1rem; mix-blend-mode: multiply; }
+.find { padding-block: 4rem 5rem; border-top: 1px solid var(--line); }
+.find .note { margin-top: 1rem; }
 .connect { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 4rem; }
 .connect .note { margin-top: 1rem; }
 .connect copy-code { margin-top: 1rem; }
@@ -171,7 +173,7 @@ footer.site p:nth-child(3) { grid-column: 1 / -1; }
   .logo { width: min(100%, 22rem); margin-inline: auto; padding-top: min(32%, 7rem); }
   .try { order: 1; min-height: 0; text-align: center; }
   .intro { order: 2; margin-top: 0.5rem; }
-  .page-draw, .questions, .contribute, .donate, .connect { grid-template-columns: minmax(0, 1fr); }
+  .page-draw, .find, .questions, .contribute, .donate, .connect { grid-template-columns: minmax(0, 1fr); }
   .tour ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 1.5rem; }
   .tour, .contribute { padding-bottom: 4rem; }
   footer.site .wrap { grid-template-columns: 1fr; }
