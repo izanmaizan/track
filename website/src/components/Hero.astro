@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import cargo from '../../../Cargo.toml?raw';
+import Assistant from '../assistant.svg';
 import crab from '../crab.png';
 import Apple from '../logos/apple.svg';
 import GitHub from '../logos/github.svg';
@@ -9,7 +10,6 @@ import Windows from '../logos/windows.svg';
 import { doc, releases, repo } from '../links';
 import Stroke from '../stroke.svg';
 import trackpad from '../trackpad.png';
-import Ufo from '../ufo.svg';
 
 const version = cargo.match(/^version = "(.+)"/m)?.[1];
 ---
@@ -33,7 +33,7 @@ const version = cargo.match(/^version = "(.+)"/m)?.[1];
       <Image src={crab} alt="" width={210} densities={[1, 2]} loading="eager" />
       <Stroke aria-hidden="true" />
     </div>
-    <Ufo class="ufo" aria-hidden="true" />
+    <Assistant class="assistant" aria-hidden="true" />
     <div class="laptop">
       <Image src={trackpad} alt="" width={420} densities={[1, 2, 3]} loading="eager" />
       <div class="pad">
