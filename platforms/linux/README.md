@@ -1,6 +1,6 @@
 # TRACK for Linux
 
-A preview. CI compiles it on Ubuntu, Debian, Fedora, Arch and openSUSE Tumbleweed. Nobody has reported using it yet, so your [platform report](https://github.com/izanmaizan/track/issues/new?template=platform_report.yml) matters.
+A preview. CI compiles it on Ubuntu, Debian, Fedora, Arch and openSUSE Tumbleweed. It has run on one Arch computer with X11 and i3; [platform support](../../docs/PLATFORM_SUPPORT.md) lists what was checked. Version 0.1.0 does not start, so build from source until the next release. Your [platform report](https://github.com/izanmaizan/track/issues/new?template=platform_report.yml) matters.
 
 ```sh
 ./platforms/linux/install-deps.sh
@@ -16,14 +16,14 @@ The script reads `/etc/os-release` and picks the right packages. Distributions t
 | Arch | `pacman` |
 | openSUSE | `zypper` |
 
-On another distribution, install a C compiler, `pkg-config`, the development files for Wayland, xkbcommon and X11, and a Vulkan driver. If you get it working, please add your distribution to the script.
+On another distribution, install a C compiler, `pkg-config`, the development files for Wayland, xkbcommon and X11, and a Vulkan or OpenGL driver. If you get it working, please add your distribution to the script.
 
 ## State
 
 | Feature | X11 | Wayland |
 | --- | --- | --- |
-| Canvas, tools, export | Untested | Untested |
-| Overlay on top | Untested | winit cannot place a window above others. Needs `wlr-layer-shell` |
+| Canvas | Works. Export is untested | Untested |
+| Overlay on top | Works with a compositor such as picom | winit cannot place a window above others. Needs `wlr-layer-shell` |
 | Global shortcuts | Untested | Not available. Needs the GlobalShortcuts portal |
 | Finger positions on the touchpad | Open, through `evdev` | Open, through `evdev` |
 | Pen pressure | Open | Open |

@@ -1055,7 +1055,9 @@ impl ApplicationHandler<AppEvent> for App {
         if self.canvas.is_none()
             && let Err(error) = self.start(event_loop)
         {
-            tracing::error!("TRACK could not start: {error:#}");
+            let problem = format!("TRACK could not start: {error:#}");
+            tracing::error!("{problem}");
+            platform::show_problem(&problem);
             event_loop.exit();
         }
     }

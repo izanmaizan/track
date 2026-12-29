@@ -41,6 +41,11 @@ Source files carry no comments. Reasons that the code cannot show are listed her
 
 ### App
 
+- `show_problem` exists because a Windows release build has no console, and an app that cannot start would close without a word.
+- `wgpu` is listed for Windows and Linux only to turn on their graphics backends. `egui-wgpu` turns on Metal by itself.
+- Windows uses DirectX 12 only. OpenGL has no see-through windows there and crashed on an Intel HD 2500. Without a suitable GPU, DirectX 12 draws on the processor.
+- `Gpu::new` asks for `DxgiFromVisual`, the only way DirectX 12 draws a see-through window. With the default the overlay would be black.
+- `Gpu::for_window` opens a device for each window on Windows. When DirectX 12 draws on the processor (WARP), windows that share a device pick up each other's size, and the drawing lands outside the screen.
 - `Host::new` opens windows hidden. They are shown after the first paint so they never flash.
 - `Display` measures in points, the unit all displays share. Pixels would be converted with the scale of whichever display a new window happens to open on.
 - `sync_escape` registers Esc with the system while drawing takes the pointer. The cursor may be frozen, so Esc must work even if focus went astray.

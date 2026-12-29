@@ -1,12 +1,26 @@
 #![cfg(target_os = "windows")]
 
-use std::{os::windows::process::CommandExt, path::Path, process::Command};
+use std::{
+    ffi::c_void, os::windows::process::CommandExt, path::Path, process::Command, ptr::null_mut,
+};
 
 use raw_window_handle::HasWindowHandle;
 pub use track_platform::*;
 
 pub fn capabilities() -> Capabilities {
     Capabilities { trackpad_aspect: 1.6, click_through: true, ..Capabilities::default() }
+}
+
+#[link(name = "user32")]
+unsafe extern "system" {
+    fn MessageBoxW(owner: *mut c_void, text: *const u16, title: *const u16, kind: u32) -> i32;
+}
+
+pub fn show_problem(text: &str) {
+    const ERROR_ICON: u32 = 0x10;
+    let wide = |text: &str| text.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let (text, title) = (wide(text), wide("TRACK"));
+    unsafe { MessageBoxW(null_mut(), text.as_ptr(), title.as_ptr(), ERROR_ICON) };
 }
 
 pub fn enable_drawing_input(_window: &impl HasWindowHandle) {}

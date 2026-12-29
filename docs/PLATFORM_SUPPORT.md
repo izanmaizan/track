@@ -4,8 +4,9 @@
 | --- | --- |
 | macOS, Apple Silicon | Works. Tested on a MacBook Air M2, macOS 26.5, one external display |
 | macOS, Intel | Not tested |
-| Windows | Preview. Compiles, not tested by a person |
-| Linux, X11 and Wayland | Preview. Compiles, not tested by a person |
+| Windows | Preview. Runs on one Windows 10 computer. Version 0.1.0 does not start |
+| Linux, X11 | Preview. Runs on one Arch computer with i3. Version 0.1.0 does not start |
+| Linux, Wayland | Not tested |
 | Android | Not started. Only the drawing engine compiles |
 
 ## Tested on macOS
@@ -30,6 +31,32 @@
 | Finding handwriting | Tried with generated handwriting only |
 | Voice | Text handling has unit tests. Not tested with a person speaking |
 | Plugging and unplugging a display while drawing | Not tested |
+
+## Tested on Windows
+
+One computer: Windows 10, Intel HD Graphics 2500, one display. That GPU has no DirectX 12, so TRACK drew on the processor.
+
+| Feature | Result |
+| --- | --- |
+| Canvas and toolbar | Seen on screen |
+| Overlay above other apps, see-through | Seen on screen |
+| Drawing on the overlay with the pointer | Checked with synthetic events, seen on screen |
+| Click-through while using apps | Checked by asking Windows which window is under the pointer |
+| AI assistant drawing on the screen and the canvas | Driven through MCP, seen on screen |
+| Message when TRACK cannot start | Seen on screen |
+| Global shortcuts, export, a GPU with DirectX 12, several displays | Not tested |
+
+## Tested on Linux
+
+One computer: Arch, X11, i3 with picom, one display. It had no Vulkan driver, so TRACK used OpenGL.
+
+| Feature | Result |
+| --- | --- |
+| Canvas and toolbar | Seen on screen |
+| Overlay above other apps, see-through | Seen on screen. Needs a compositor such as picom |
+| Overlay position | i3 places it 24 pixels too high, so the bottom edge of the screen is not covered |
+| AI assistant drawing on the screen and the canvas | Driven through MCP, seen on screen |
+| Drawing with the pointer, click-through, global shortcuts, export | Not tested |
 
 ## Virtual pen
 

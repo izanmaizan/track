@@ -14,6 +14,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- TRACK 0.1.0 closed at once on Windows and Linux, because it was built without their graphics backends.
+- On Windows a problem at the start now shows a message.
 - Messages now show while the trackpad is the drawing area.
 - Permission dialogs for the microphone can be clicked while drawing on the screen.
 

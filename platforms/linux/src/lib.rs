@@ -9,6 +9,8 @@ pub fn capabilities() -> Capabilities {
     Capabilities { trackpad_aspect: 1.6, click_through: true, ..Capabilities::default() }
 }
 
+pub fn show_problem(_text: &str) {}
+
 pub fn enable_drawing_input(_window: &impl HasWindowHandle) {}
 
 pub fn float_above_everything(_window: &impl HasWindowHandle, _layer: isize) {}

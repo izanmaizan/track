@@ -25,6 +25,8 @@ impl Gpu {
             let setup = WgpuSetupCreateNew::from_display_handle(display);
             let mut descriptor = setup.instance_descriptor;
             descriptor.display = setup.display_handle.map(|d| d.clone_for_wgpu());
+            descriptor.backend_options.dx12.presentation_system =
+                wgpu::Dx12SwapchainKind::DxgiFromVisual;
             let instance = wgpu::Instance::new(descriptor);
             let adapter = instance
                 .request_adapter(&wgpu::RequestAdapterOptions {
@@ -39,6 +41,17 @@ impl Gpu {
                 .context("the GPU refused to open")?;
             Ok(Self(WgpuSetupExisting { instance, adapter, device, queue }))
         })
+    }
+
+    fn for_window(&self) -> Result<WgpuSetupExisting> {
+        let mut setup = self.0.clone();
+        if cfg!(windows) {
+            let descriptor = WgpuSetupCreateNew::without_display_handle().device_descriptor;
+            (setup.device, setup.queue) =
+                pollster::block_on(setup.adapter.request_device(&descriptor(&setup.adapter)))
+                    .context("the GPU refused to open")?;
+        }
+        Ok(setup)
     }
 }
 
@@ -62,7 +75,7 @@ impl Host {
         let ctx = egui::Context::default();
         crate::ui::install_style(&ctx);
         let config = WgpuConfiguration {
-            wgpu_setup: WgpuSetup::Existing(gpu.0.clone()),
+            wgpu_setup: WgpuSetup::Existing(gpu.for_window()?),
             surface: SurfaceConfig {
                 present_mode: wgpu::PresentMode::AutoVsync,
                 desired_maximum_frame_latency: Some(1),
@@ -125,5 +138,15 @@ impl Host {
                 self.repaint_at = Some(Instant::now() + viewport.repaint_delay);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn this_system_has_a_way_to_draw() {
+        assert!(!wgpu::Instance::enabled_backend_features().is_empty());
     }
 }

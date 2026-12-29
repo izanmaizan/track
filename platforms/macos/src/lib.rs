@@ -60,6 +60,8 @@ fn view(window: &impl HasWindowHandle) -> Option<Retained<NSView>> {
     unsafe { Retained::retain(handle.ns_view.as_ptr().cast::<NSView>()) }
 }
 
+pub fn show_problem(_text: &str) {}
+
 pub fn enable_drawing_input(window: &impl HasWindowHandle) {
     let Some(view) = view(window) else { return };
     view.setAllowedTouchTypes(NSTouchTypeMask::Indirect);

@@ -1,6 +1,6 @@
 # TRACK for Windows
 
-A preview. It compiles and passes the unit tests on Windows in CI. Nobody has reported using it yet, so your [platform report](https://github.com/izanmaizan/track/issues/new?template=platform_report.yml) matters.
+A preview. It has run on one Windows 10 computer; [platform support](../../docs/PLATFORM_SUPPORT.md) lists what was checked. Version 0.1.0 does not start, so build from source until the next release. Your [platform report](https://github.com/izanmaizan/track/issues/new?template=platform_report.yml) matters.
 
 Install [Rust](https://rustup.rs) and the Visual Studio C++ build tools, then:
 
@@ -12,8 +12,8 @@ cargo run --release
 
 | Feature | State |
 | --- | --- |
-| Canvas, tools, export | Shared code, untested here |
-| Overlay on top, click-through | Through winit, untested here |
+| Canvas, tools | Works. Export is untested here |
+| Overlay on top, click-through | Works |
 | Global shortcuts | Through global-hotkey, untested here |
 | Show an exported file in Explorer | Written, untested |
 | Finger positions on the touchpad | Open. Precision touchpads report them through Raw Input (HID usage page 0x0D, usage 0x05) |

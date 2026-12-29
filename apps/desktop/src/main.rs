@@ -31,6 +31,11 @@ fn main() -> anyhow::Result<()> {
                 .unwrap_or_else(|_| "warn,track=info".into()),
         )
         .init();
+    let report = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |panic| {
+        report(panic);
+        platform::show_problem(&format!("TRACK has to close because of a bug.\n\n{panic}"));
+    }));
     let event_loop = EventLoop::<app::AppEvent>::with_user_event()
         .build()
         .context("could not connect to the window system")?;
