@@ -13,6 +13,7 @@
 <p align="center">
   <a href="https://openstrack.vercel.app">Website</a> ·
   <a href="#install">Install</a> ·
+  <a href="#ai-assistants-and-voice">AI and voice</a> ·
   <a href="#keys">Keys</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
@@ -49,6 +50,8 @@ A mouse moves a cursor from where it was. TRACK works like a pen tablet: the top
 - Exports transparent PNG and SVG, and PDF from the canvas.
 
 ## AI assistants and voice
+
+<img src="docs/images/assistant.gif" alt="Illustration: the TRACK crab speaks, and its voice becomes a line that turns into a flow chart on a laptop" width="100%">
 
 New since 0.1.0. Until the next release, [build from source](#build-from-source) to use them.
 
@@ -147,12 +150,12 @@ Space works from other apps only with Input Monitoring permission. On Windows an
 
 On every system, the whole trackpad is the pen and it covers the whole drawing area. On a tablet, the screen itself is. The animation is an illustration of the goal, not a recording of the app. The [roadmap](ROADMAP.md) has the steps, and most of them are open for anyone to take.
 
-| Platform | Canvas | Draw on screen | Trackpad as drawing area |
-| --- | --- | --- | --- |
-| <img src="docs/images/logos/apple.svg" alt="" height="16"> [macOS](platforms/macos) | Works | Works | Works |
-| <img src="docs/images/logos/windows.svg" alt="" height="16"> [Windows](platforms/windows) | Preview | Preview | Planned |
-| <img src="docs/images/logos/linux.svg" alt="" height="16"> [Linux](platforms/linux) | Preview | Preview | Planned |
-| <img src="docs/images/logos/android.svg" alt="" height="16"> [Android](platforms/android) | Planned | Planned | Does not apply |
+| Platform | Canvas | Draw on screen | Trackpad as drawing area | AI assistants | Voice |
+| --- | --- | --- | --- | --- | --- |
+| <img src="docs/images/logos/apple.svg" alt="" height="16"> [macOS](platforms/macos) | Works | Works | Works | Works | New, needs testers |
+| <img src="docs/images/logos/windows.svg" alt="" height="16"> [Windows](platforms/windows) | Preview | Preview | Planned | Preview | Planned |
+| <img src="docs/images/logos/linux.svg" alt="" height="16"> [Linux](platforms/linux) | Preview | Preview | Planned | Preview | Planned |
+| <img src="docs/images/logos/android.svg" alt="" height="16"> [Android](platforms/android) | Planned | Planned | Does not apply | Planned | Planned |
 
 ## How it is built
 
