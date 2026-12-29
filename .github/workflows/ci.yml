@@ -64,9 +64,10 @@ jobs:
 
   msrv:
     name: Oldest supported Rust
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - run: ./platforms/linux/install-deps.sh
       - run: rustup toolchain install 1.95 --profile minimal && rustup default 1.95
       - uses: Swatinem/rust-cache@v2
       - run: cargo check --workspace --locked
