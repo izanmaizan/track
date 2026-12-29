@@ -158,6 +158,10 @@ pub fn shortcuts(ctx: &egui::Context, settings: &mut Settings, commands: &mut Ve
     });
 }
 
+fn keys(text: &str) -> String {
+    if cfg!(target_os = "macos") { text.to_owned() } else { text.replace("Cmd", "Ctrl") }
+}
+
 pub fn icon_button(ui: &mut Ui, glyph: &str, name: &str, selected: bool) -> egui::Response {
     let text = RichText::new(glyph).font(FontId::proportional(19.0));
     let text = if selected { text.color(Color32::WHITE) } else { text };
@@ -222,7 +226,7 @@ fn history_buttons(ui: &mut Ui, status: &Status, commands: &mut Vec<Command>) {
         (true, icon::TRASH, "Clear all (Cmd+Backspace)", Command::Clear),
     ] {
         ui.add_enabled_ui(enabled, |ui| {
-            if icon_button(ui, glyph, name, false).clicked() {
+            if icon_button(ui, glyph, &keys(name), false).clicked() {
                 commands.push(command);
             }
         });
@@ -245,9 +249,10 @@ fn ask_button(ui: &mut Ui, commands: &mut Vec<Command>) {
 
 fn message(ui: &mut Ui, status: &Status, commands: &mut Vec<Command>) {
     let Some((text, file)) = status.message else { return };
+    let show = if cfg!(target_os = "macos") { "Show in Finder" } else { "Show in folder" };
     ui.add(egui::Label::new(text).truncate());
     if let Some(file) = file
-        && ui.link("Show in Finder").clicked()
+        && ui.link(show).clicked()
     {
         commands.push(Command::Reveal(file.clone()));
     }
@@ -281,11 +286,11 @@ pub fn canvas_panels(
                 if icon_button(ui, icon::GEAR, "Settings", *settings_open).clicked() {
                     *settings_open = !*settings_open;
                 }
-                if icon_button(ui, icon::MAGNIFYING_GLASS, "Find (Cmd+F)", false).clicked() {
+                if icon_button(ui, icon::MAGNIFYING_GLASS, &keys("Find (Cmd+F)"), false).clicked() {
                     commands.push(Command::Find);
                 }
                 let zoom = format!("{:.0}%", status.zoom * 100.0);
-                if ui.button(zoom).on_hover_text("Reset the view (Cmd+0)").clicked() {
+                if ui.button(zoom).on_hover_text(keys("Reset the view (Cmd+0)")).clicked() {
                     commands.push(Command::ResetView);
                 }
             });
@@ -561,13 +566,13 @@ pub fn toolbar(
     frame.show(ui, body).response.rect.size()
 }
 
-pub fn finger_area(ui: &Ui, area: egui::Rect, settings: &Settings, keys: bool, note: Option<&str>) {
+pub fn finger_area(ui: &Ui, area: egui::Rect, settings: &Settings, hint: bool, note: Option<&str>) {
     crate::area::outline(ui, area, ACCENT);
-    if !keys {
+    if !hint {
         return;
     }
-    let keys = "Esc stop    P pen    H highlighter    E eraser    M voice    I ask AI    1-6 colors    Cmd+Z undo";
-    let (text, font) = (note.unwrap_or(keys).to_owned(), FontId::proportional(14.0));
+    let hint = "Esc stop    P pen    H highlighter    E eraser    M voice    I ask AI    1-6 colors    Cmd+Z undo";
+    let (text, font) = (keys(note.unwrap_or(hint)), FontId::proportional(14.0));
     let text = ui.painter().layout(text, font, Color32::WHITE, area.width() * 0.8);
     let chip = egui::Rect::from_center_size(
         area.center_bottom() - vec2(0.0, 18.0 + text.size().y / 2.0),
@@ -578,4 +583,15 @@ pub fn finger_area(ui: &Ui, area: egui::Rect, settings: &Settings, keys: bool, n
     let dot = chip.left_center() + vec2(16.0, 0.0);
     ui.painter().circle(dot, 6.0, Color32::from_rgb(r, g, b), (1.0, Color32::WHITE));
     ui.painter().galley(chip.min + vec2(34.0, 6.0), text, Color32::WHITE);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::keys;
+
+    #[test]
+    fn names_the_key_this_system_has() {
+        let expected = if cfg!(target_os = "macos") { "Undo (Cmd+Z)" } else { "Undo (Ctrl+Z)" };
+        assert_eq!(keys("Undo (Cmd+Z)"), expected);
+    }
 }

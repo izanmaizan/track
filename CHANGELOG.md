@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Fixed
+
+- Key hints say Ctrl instead of Cmd on Windows and Linux, and the link to an exported file no longer mentions Finder there.
+
 ## [0.2.0] - 2026-12-29
 
 TRACK now starts on Windows and Linux. Both are still previews, tried on one computer each. AI, voice and handwriting search are new.
