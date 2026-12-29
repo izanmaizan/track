@@ -145,6 +145,10 @@ For code, start with [CONTRIBUTING.md](CONTRIBUTING.md) and the issues labeled [
 
 <a href="https://github.com/izanmaizan/track/graphs/contributors"><img src="https://contrib.rocks/image?repo=izanmaizan/track" alt="Contributors"></a>
 
+## Support
+
+TRACK is free. If it is useful to you, you can [buy me a coffee](https://buymeacoffee.com/izanmaizanm), or use [Saweria](https://saweria.co/izanmaizan) from Indonesia.
+
 ## License
 
 TRACK was created by [izanmaizan](https://github.com/izanmaizan) and is available under the [MIT License](LICENSE).

@@ -3,7 +3,7 @@ import '@fontsource-variable/schibsted-grotesk';
 import '../styles/global.css';
 import { Image } from 'astro:assets';
 import icon from '../icon.png';
-import { doc, releases, repo } from '../links';
+import { coffee, doc, releases, repo } from '../links';
 
 interface Props {
   title: string;
@@ -59,6 +59,7 @@ const social = new URL('/social.png', Astro.site);
           <a href={doc('ROADMAP.md')}>Roadmap</a>
           <a href={doc('SECURITY.md')}>Security</a>
           <a href={doc('CODE_OF_CONDUCT.md')}>Code of conduct</a>
+          <a href={coffee}>Donate</a>
         </p>
         <p class="small">
           The crab is an original character inspired by <a href="https://rustacean.net">Ferris</a>. TRACK is not
