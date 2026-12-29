@@ -6,6 +6,7 @@ use egui_phosphor::regular as icon;
 use track_core::Shape;
 
 use crate::{
+    ask::Job,
     files::Format,
     settings::{Background, Settings, TEXT_SIZES, Theme, Tool, WIDTHS},
 };
@@ -50,6 +51,9 @@ pub enum Command {
     ChooseArea,
     Reveal(PathBuf),
     ToggleVoice,
+    OpenAsk,
+    Ask(Job),
+    Find,
 }
 
 pub struct Status<'a> {
@@ -128,6 +132,12 @@ pub fn shortcuts(ctx: &egui::Context, settings: &mut Settings, commands: &mut Ve
         {
             commands.push(Command::DeleteSelected);
         }
+        if i.consume_key(Modifiers::COMMAND, Key::F) {
+            commands.push(Command::Find);
+        }
+        if i.consume_key(Modifiers::NONE, Key::I) {
+            commands.push(Command::OpenAsk);
+        }
         if i.consume_key(Modifiers::NONE, Key::M) {
             commands.push(Command::ToggleVoice);
         }
@@ -148,7 +158,7 @@ pub fn shortcuts(ctx: &egui::Context, settings: &mut Settings, commands: &mut Ve
     });
 }
 
-fn icon_button(ui: &mut Ui, glyph: &str, name: &str, selected: bool) -> egui::Response {
+pub fn icon_button(ui: &mut Ui, glyph: &str, name: &str, selected: bool) -> egui::Response {
     let text = RichText::new(glyph).font(FontId::proportional(19.0));
     let text = if selected { text.color(Color32::WHITE) } else { text };
     let button = egui::Button::new(text)
@@ -227,9 +237,15 @@ fn voice_button(ui: &mut Ui, status: &Status, commands: &mut Vec<Command>) {
     }
 }
 
+fn ask_button(ui: &mut Ui, commands: &mut Vec<Command>) {
+    if icon_button(ui, icon::CHAT_TEXT, "Ask AI (I)", false).clicked() {
+        commands.push(Command::OpenAsk);
+    }
+}
+
 fn message(ui: &mut Ui, status: &Status, commands: &mut Vec<Command>) {
     let Some((text, file)) = status.message else { return };
-    ui.label(text);
+    ui.add(egui::Label::new(text).truncate());
     if let Some(file) = file
         && ui.link("Show in Finder").clicked()
     {
@@ -264,6 +280,9 @@ pub fn canvas_panels(
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if icon_button(ui, icon::GEAR, "Settings", *settings_open).clicked() {
                     *settings_open = !*settings_open;
+                }
+                if icon_button(ui, icon::MAGNIFYING_GLASS, "Find (Cmd+F)", false).clicked() {
+                    commands.push(Command::Find);
                 }
                 let zoom = format!("{:.0}%", status.zoom * 100.0);
                 if ui.button(zoom).on_hover_text("Reset the view (Cmd+0)").clicked() {
@@ -300,6 +319,7 @@ pub fn canvas_panels(
         ui.vertical_centered(|ui| {
             tool_buttons(ui, settings);
             voice_button(ui, status, commands);
+            ask_button(ui, commands);
             ui.separator();
             history_buttons(ui, status, commands);
         });
@@ -414,6 +434,7 @@ fn settings_panel(
     }
 
     heading(ui, "AI assistants");
+    ui.small("Press I to ask from inside TRACK. It uses Claude Code with your own account.");
     ui.checkbox(&mut settings.assistants, "Let AI assistants draw");
     ui.small(
         "Apps on this computer that speak MCP can add, read, undo and clear your drawing. They \
@@ -442,6 +463,7 @@ fn settings_panel(
             ("Space from other apps", can.keys_in_other_apps),
             ("Click-through overlay", can.click_through),
             ("Voice", can.speech),
+            ("Reads handwriting", can.handwriting),
             ("Pen input to other apps", can.virtual_pen),
         ] {
             ui.label(name);
@@ -516,6 +538,7 @@ pub fn toolbar(
             ui.add_enabled_ui(drawing, |ui| {
                 tool_buttons(ui, settings);
                 voice_button(ui, status, commands);
+                ask_button(ui, commands);
                 ui.separator();
                 swatches(ui, settings);
                 size_slider(ui, settings);
@@ -538,16 +561,16 @@ pub fn toolbar(
     frame.show(ui, body).response.rect.size()
 }
 
-pub fn finger_area(ui: &Ui, area: egui::Rect, settings: &Settings, keys: bool) {
+pub fn finger_area(ui: &Ui, area: egui::Rect, settings: &Settings, keys: bool, note: Option<&str>) {
     crate::area::outline(ui, area, ACCENT);
     if !keys {
         return;
     }
-    let text =
-        "Esc stop    P pen    H highlighter    E eraser    M voice    1-6 colors    Cmd+Z undo";
-    let text = ui.painter().layout_no_wrap(text.into(), FontId::proportional(14.0), Color32::WHITE);
+    let keys = "Esc stop    P pen    H highlighter    E eraser    M voice    I ask AI    1-6 colors    Cmd+Z undo";
+    let (text, font) = (note.unwrap_or(keys).to_owned(), FontId::proportional(14.0));
+    let text = ui.painter().layout(text, font, Color32::WHITE, area.width() * 0.8);
     let chip = egui::Rect::from_center_size(
-        area.center_bottom() - vec2(0.0, 24.0),
+        area.center_bottom() - vec2(0.0, 18.0 + text.size().y / 2.0),
         text.size() + vec2(48.0, 12.0),
     );
     ui.painter().rect_filled(chip, 6.0, Color32::from_black_alpha(170));

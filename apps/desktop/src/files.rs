@@ -48,6 +48,10 @@ impl Files {
         load(&self.canvas, |text| Ok(serde_json::from_str(text)?))
     }
 
+    pub fn folder(&self) -> PathBuf {
+        self.canvas.parent().map_or_else(PathBuf::new, Path::to_path_buf)
+    }
+
     pub fn canvas_path(&self) -> PathBuf {
         self.canvas.clone()
     }
@@ -95,10 +99,10 @@ pub fn write_private(path: &Path, bytes: &[u8]) -> Result<()> {
         .with_context(|| format!("could not write {}", path.display()))
 }
 
-pub fn picture(items: &[Arc<Item>], view: Bounds, scale: f32) -> Result<Vec<u8>> {
+pub fn picture(items: &[Arc<Item>], view: Bounds, scale: f32, paper: &str) -> Result<Vec<u8>> {
     let Bounds { min, .. } = view;
     let paper = format!(
-        r##"<rect x="{}" y="{}" width="100%" height="100%" fill="#c4c4c4"/>"##,
+        r##"<rect x="{}" y="{}" width="100%" height="100%" fill="{paper}"/>"##,
         min.x, min.y
     );
     let svg = to_svg(items, view).replacen('>', &format!(">{paper}"), 1);

@@ -1,8 +1,12 @@
-use std::ptr::NonNull;
+use std::{ptr::NonNull, sync::Arc};
 
 use block2::RcBlock;
-use objc2::{AnyThread, rc::Retained};
-use objc2_avf_audio::{AVAudioEngine, AVAudioPCMBuffer, AVAudioTime};
+use objc2::{
+    AnyThread,
+    rc::Retained,
+    runtime::{AnyClass, Bool},
+};
+use objc2_avf_audio::{AVAudioApplication, AVAudioEngine, AVAudioPCMBuffer, AVAudioTime};
 use objc2_foundation::{NSBundle, NSError, NSLocale, NSString, ns_string};
 use objc2_speech::{
     SFSpeechAudioBufferRecognitionRequest, SFSpeechRecognitionResult, SFSpeechRecognitionTask,
@@ -33,8 +37,15 @@ pub fn speech_languages() -> Vec<(String, String)> {
 }
 
 pub fn ask_to_listen(on_answer: impl Fn(bool) + Send + 'static) {
+    let on_answer = Arc::new(on_answer);
     let answer = RcBlock::new(move |status| {
-        on_answer(status == SFSpeechRecognizerAuthorizationStatus::Authorized);
+        let allowed = status == SFSpeechRecognizerAuthorizationStatus::Authorized;
+        if !allowed || AnyClass::get(c"AVAudioApplication").is_none() {
+            return on_answer(allowed);
+        }
+        let on_answer = on_answer.clone();
+        let microphone = RcBlock::new(move |allowed: Bool| on_answer(allowed.as_bool()));
+        unsafe { AVAudioApplication::requestRecordPermissionWithCompletionHandler(&microphone) };
     });
     unsafe { SFSpeechRecognizer::requestAuthorization(&answer) };
 }

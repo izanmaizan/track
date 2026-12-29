@@ -1,5 +1,6 @@
 use std::{
     path::PathBuf,
+    sync::Arc,
     thread::JoinHandle,
     time::{Duration, Instant},
 };
@@ -22,15 +23,17 @@ use global_hotkey::{
     hotkey::{Code, HotKey},
 };
 use track_core::{
-    Bounds, Document, DoublePress, DoublePressDetector, InputSource, Point, PointerSample,
+    Bounds, Document, DoublePress, DoublePressDetector, InputSource, Item, Point, PointerSample,
     TouchTracker,
 };
 
 use crate::{
     area,
+    ask::{self, Ask, Job},
     bridge::{Action, Bridge, Drawing, Request, Target},
     files::{self, Files, Format},
     host::{Gpu, Host},
+    search::{self, Note, Search},
     settings::{Hotkeys, Settings, Theme},
     surface::Surface,
     ui::{self, Command, Status},
@@ -48,6 +51,8 @@ pub enum AppEvent {
     Assistant(Request),
     MayListen(bool),
     Speech(Speech),
+    Answered(u32, String),
+    Read(u64, Result<Vec<Note>>),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -90,6 +95,7 @@ struct Canvas {
     host: Host,
     surface: Surface,
     settings_open: bool,
+    search: Option<Search>,
 }
 
 struct Shortcuts {
@@ -131,6 +137,10 @@ pub struct App {
     bridge: Option<Bridge>,
     dictation: Option<Dictation>,
     languages: Vec<(String, String)>,
+    asking_permission: bool,
+    ask: Option<Ask>,
+    seen: Vec<Arc<Item>>,
+    searches: u64,
 }
 
 impl App {
@@ -167,6 +177,10 @@ impl App {
             bridge: None,
             dictation: None,
             languages: platform::speech_languages(),
+            asking_permission: false,
+            ask: None,
+            seen: Vec::new(),
+            searches: 0,
         })
     }
 
@@ -180,7 +194,7 @@ impl App {
         platform::enable_drawing_input(&host.window);
         let mut surface = Surface::default();
         surface.doc = Document::from(self.files.load_canvas());
-        self.canvas = Some(Canvas { host, surface, settings_open: false });
+        self.canvas = Some(Canvas { host, surface, settings_open: false, search: None });
         self.gpu = Some(gpu);
 
         let proxy = self.proxy.clone();
@@ -235,10 +249,21 @@ impl App {
         };
         let surface = surface.context("TRACK could not open that surface")?;
         let (said, changed) = match action {
-            Action::Look => ("An AI assistant looked at the drawing".into(), false),
-            Action::Draw(items) => {
+            Action::Look => {
+                self.seen = surface.doc.items().to_vec();
+                ("An AI assistant looked at the drawing".into(), false)
+            }
+            Action::Draw { items, remove } => {
                 let count = items.len();
-                surface.insert(items);
+                let there =
+                    |old: &Arc<Item>| surface.doc.items().iter().any(|i| Arc::ptr_eq(i, old));
+                let old =
+                    remove.iter().map(|&i| self.seen.get(i).filter(|old| there(old)).cloned());
+                let old = old.collect::<Option<Vec<_>>>();
+                surface.insert(
+                    items,
+                    &old.context("an item to remove is not there, call get_drawing again")?,
+                );
                 let things = if count == 1 { "item" } else { "items" };
                 let place = if canvas { "canvas" } else { "screen" };
                 (format!("An AI assistant drew {count} {things} on the {place}"), true)
@@ -283,8 +308,16 @@ impl App {
                 self.dictation = Some(dictation);
                 self.say("Listening. Press M or Esc to finish.", None);
             }
-            Err(error) => self.say(error, None),
+            Err(error) => self.voice_problem(error),
         }
+    }
+
+    fn voice_problem(&mut self, text: impl Into<String>) {
+        match &mut self.ask {
+            Some(ask) => ask.error = Some(text.into()),
+            None => self.say(text, None),
+        }
+        self.redraw_all();
     }
 
     fn stop_dictation(&mut self) {
@@ -302,14 +335,18 @@ impl App {
         }
         match speech {
             Speech::Heard(text) => {
-                let settings = self.settings.clone();
-                self.edit(|s| s.dictate(&text, &settings));
+                if let Some(ask) = &mut self.ask {
+                    ask.hear(&text);
+                } else {
+                    let settings = self.settings.clone();
+                    self.edit(|s| s.dictate(&text, &settings));
+                }
                 self.redraw_all();
             }
             Speech::Finished => self.stop_dictation(),
             Speech::Failed(error) => {
                 self.stop_dictation();
-                self.say(format!("Voice stopped: {error}"), None);
+                self.voice_problem(format!("Voice stopped: {error}"));
             }
         }
     }
@@ -406,6 +443,7 @@ impl App {
 
     fn set_mode(&mut self, event_loop: &ActiveEventLoop, mode: Mode) -> Result<()> {
         self.stop_dictation();
+        self.ask.take_if(|ask| !ask.is_running());
         let was = std::mem::replace(&mut self.mode, mode);
         for overlay in &mut self.overlays {
             overlay.surface.finish();
@@ -588,7 +626,9 @@ impl App {
     fn paint_canvas(&mut self, event_loop: &ActiveEventLoop) {
         let theme = self.egui_theme();
         let displays: Vec<_> = event_loop.available_monitors().filter_map(|m| m.name()).collect();
-        let Some(Canvas { host, surface, settings_open }) = &mut self.canvas else { return };
+        let Some(Canvas { host, surface, settings_open, search }) = &mut self.canvas else {
+            return;
+        };
         host.ctx.set_theme(theme);
         let mut commands = Vec::new();
         let status = Status {
@@ -605,7 +645,8 @@ impl App {
         let before = settings.clone();
         let pressure = self.pressure;
         let clear = ui::paper(&host.ctx);
-        let aspect = self.capabilities.trackpad_aspect;
+        let (can, listening) = (self.capabilities, self.dictation.is_some());
+        let mut ask = self.ask.as_mut().filter(|_| self.mode == Mode::Off);
         host.paint(clear, |ui| {
             ui::shortcuts(ui.ctx(), settings, &mut commands);
             ui::canvas_panels(ui, settings, settings_open, &status, &mut commands);
@@ -617,10 +658,17 @@ impl App {
                 Some(settings.background),
             );
             if let (true, Some(rect)) = (settings.finger_drawing, surface.rect) {
-                ui::finger_area(ui, area::fit(rect, aspect), settings, false);
+                ui::finger_area(ui, area::fit(rect, can.trackpad_aspect), settings, false, None);
+            }
+            if let Some(search) = search {
+                search::bar(ui, search, surface, can.handwriting, &mut commands);
+            }
+            if let Some(ask) = &mut ask {
+                ask::bar(ui.ctx(), ask, settings, can.speech, listening, &mut commands);
             }
         });
         if std::mem::take(&mut surface.dirty) {
+            *search = None;
             self.save_at = Some(Instant::now() + SAVE_DELAY);
         }
         self.after_paint(event_loop, before, commands);
@@ -637,6 +685,9 @@ impl App {
             (self.pressure, self.mode, self.capabilities.trackpad_aspect);
         let edits_area = mode == Mode::ChoosingArea && index == self.active;
         let mut start = false;
+        let (speech, listening) = (self.capabilities.speech, self.dictation.is_some());
+        let mut ask = self.ask.as_mut().filter(|_| index == self.active);
+        let note = self.message.as_ref().map(|(text, _)| text.as_str());
         host.paint(egui::Color32::TRANSPARENT, |ui| {
             ui::shortcuts(ui.ctx(), settings, &mut commands);
             let screen = ui.max_rect();
@@ -647,11 +698,14 @@ impl App {
             } else if mode == Mode::Drawing && settings.finger_drawing {
                 if index == self.active {
                     let area = area::restore(settings.area, screen, aspect);
-                    ui::finger_area(ui, area, settings, true);
+                    ui::finger_area(ui, area, settings, ask.is_none(), note);
                 }
             } else if mode == Mode::Drawing {
                 let stroke = (3.0, ui::ACCENT);
                 ui.painter().rect_stroke(screen, 0.0, stroke, egui::StrokeKind::Inside);
+            }
+            if let Some(ask) = &mut ask {
+                ask::bar(ui.ctx(), ask, settings, speech, listening, &mut commands);
             }
         });
         if std::mem::take(&mut surface.dirty) {
@@ -768,6 +822,8 @@ impl App {
                 if self.dictation.is_some() {
                     self.stop_dictation();
                 } else if self.capabilities.speech {
+                    self.asking_permission = true;
+                    self.sync_hittest();
                     let proxy = self.proxy.clone();
                     platform::ask_to_listen(move |allowed| {
                         let _ = proxy.send_event(AppEvent::MayListen(allowed));
@@ -776,7 +832,28 @@ impl App {
                     self.say("Voice needs the TRACK app on macOS.", None);
                 }
             }
+            Command::OpenAsk if self.ask.is_some() || self.mode == Mode::ChoosingArea => {}
+            Command::OpenAsk => {
+                let settings = self.settings.clone();
+                self.edit(|s| {
+                    s.finish();
+                    s.commit_text(&settings);
+                });
+                self.stop_dictation();
+                self.ask = Some(Ask::open());
+                self.focus_overlay();
+            }
+            Command::Ask(job) => self.ask_assistant(&job),
+            Command::Find => self.find(),
+            Command::Escape if self.ask.is_some() => {
+                self.stop_dictation();
+                match &mut self.ask {
+                    Some(ask) if ask.is_running() => ask.stop(),
+                    _ => self.ask = None,
+                }
+            }
             Command::Escape if self.dictation.is_some() => self.stop_dictation(),
+            Command::Escape if self.mode == Mode::Off && self.close_search() => {}
             Command::Escape => {
                 let settings = self.settings.clone();
                 let typing = self.surface().is_some_and(|s| s.is_editing_text());
@@ -814,6 +891,48 @@ impl App {
         self.redraw_all();
     }
 
+    fn sync_hittest(&self) {
+        let takes_pointer = self.mode != Mode::Interacting && !self.asking_permission;
+        for overlay in &self.overlays {
+            if let Err(error) = overlay.host.window.set_cursor_hittest(takes_pointer) {
+                tracing::warn!("could not change who gets clicks: {error}");
+            }
+        }
+    }
+
+    fn ask_assistant(&mut self, job: &Job) {
+        self.stop_dictation();
+        self.sync_bridge();
+        let surface = if self.mode == Mode::Off { "canvas" } else { "screen" };
+        let folder = self.files.folder();
+        if let Some(ask) = &mut self.ask
+            && let Err(error) = ask.start(job, surface, &folder, &self.proxy)
+        {
+            ask.error = Some(format!("{error:#}"));
+        }
+    }
+
+    fn find(&mut self) {
+        if self.mode != Mode::Off {
+            return;
+        }
+        let Some(canvas) = &mut self.canvas else { return };
+        canvas.surface.finish();
+        canvas.surface.commit_text(&self.settings);
+        self.settings.finger_drawing = false;
+        self.searches += 1;
+        canvas.search = Some(Search::open(self.searches));
+        let (run, items) = (self.searches, canvas.surface.doc.items().to_vec());
+        let proxy = self.proxy.clone();
+        std::thread::spawn(move || {
+            let _ = proxy.send_event(AppEvent::Read(run, search::read(&items)));
+        });
+    }
+
+    fn close_search(&mut self) -> bool {
+        self.canvas.as_mut().is_some_and(|c| c.search.take().is_some())
+    }
+
     fn export(&mut self, format: Format) {
         let mut jobs = Vec::new();
         if self.mode == Mode::Off {
@@ -844,7 +963,8 @@ impl App {
     }
 
     fn finger_target(&mut self) -> Option<(&mut Surface, &Host)> {
-        if !self.settings.finger_drawing {
+        let writing = self.ask.as_ref().is_some_and(|ask| !ask.is_running());
+        if !self.settings.finger_drawing || writing || self.asking_permission {
             return None;
         }
         let (surface, host) = match self.mode {
@@ -951,11 +1071,33 @@ impl ApplicationHandler<AppEvent> for App {
             AppEvent::Assistant(Request { action, on, reply }) => {
                 let _ = reply.send(self.assist(event_loop, action, on));
             }
-            AppEvent::MayListen(true) => self.start_dictation(),
-            AppEvent::MayListen(false) => self.say(
-                "Allow TRACK under Speech Recognition in System Settings, Privacy & Security.",
-                None,
-            ),
+            AppEvent::MayListen(allowed) => {
+                self.asking_permission = false;
+                self.sync_hittest();
+                self.focus_overlay();
+                if allowed {
+                    self.start_dictation();
+                } else {
+                    self.voice_problem(
+                        "Allow TRACK under Speech Recognition and Microphone in System Settings, \
+                         Privacy & Security.",
+                    );
+                }
+            }
+            AppEvent::Answered(id, answer) => {
+                if let Some(reply) = self.ask.as_mut().and_then(|ask| ask.finish(id, &answer)) {
+                    self.ask = None;
+                    self.say(reply, None);
+                }
+                self.redraw_all();
+            }
+            AppEvent::Read(run, notes) => {
+                let search = self.canvas.as_mut().and_then(|c| c.search.as_mut());
+                if let Some(search) = search.filter(|s| s.run == run) {
+                    search.notes = Some(notes);
+                }
+                self.redraw_all();
+            }
             AppEvent::Speech(speech) => self.on_speech(speech),
             AppEvent::Exported(Err(error)) => self.say(format!("Export failed: {error:#}"), None),
             AppEvent::Hotkey(event) if event.state() == HotKeyState::Pressed => {
@@ -1085,6 +1227,7 @@ impl ApplicationHandler<AppEvent> for App {
         platform::freeze_cursor(false);
         self.bridge = None;
         self.dictation = None;
+        self.ask = None;
         let settings = self.settings.clone();
         if let Some(canvas) = &mut self.canvas {
             canvas.surface.finish();

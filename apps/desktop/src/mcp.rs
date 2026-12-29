@@ -130,9 +130,15 @@ fn tools() -> Value {
                 "required": ["items"],
                 "properties": {
                     "surface": surface,
+                    "remove": {
+                        "type": "array",
+                        "items": { "type": "integer", "minimum": 0 },
+                        "description": "Items to take away in the same step, by their index in \
+                            the last get_drawing. Use it to replace marks. Leave out the user's \
+                            marks unless they asked to change them.",
+                    },
                     "items": {
                         "type": "array",
-                        "minItems": 1,
                         "maxItems": bridge::MAX_ITEMS,
                         "items": {
                             "type": "object",

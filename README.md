@@ -55,7 +55,11 @@ A mouse moves a cursor from where it was. TRACK works like a pen tablet: the top
 
 New since 0.1.0. Until the next release, [build from source](#build-from-source) to use them.
 
-**Let an assistant draw.** TRACK is an [MCP](https://modelcontextprotocol.io) server. Open Settings, turn on "Let AI assistants draw", and copy the command or the settings for your AI app. For Claude Code it looks like this:
+**Ask from inside TRACK.** Press <kbd>I</kbd> while drawing or on the canvas, then type or speak: "draw a login flow". The same bar can tidy your sketch into clean shapes, or give you Mermaid code for it. TRACK runs [Claude Code](https://claude.com/claude-code) with your own account and gives it the TRACK tools only, no files and no terminal. Your request and the ink go to Claude.
+
+**Find your handwriting, on macOS.** Press <kbd>Cmd</kbd>+<kbd>F</kbd> on the canvas. Apple's Vision reads the handwriting on your Mac and nothing is sent anywhere. Typed text can be found on every system.
+
+**Let another assistant draw.** TRACK is an [MCP](https://modelcontextprotocol.io) server. Open Settings, turn on "Let AI assistants draw", and copy the command or the settings for your AI app. For Claude Code it looks like this:
 
 ```sh
 claude mcp add --scope user track -- /Applications/TRACK.app/Contents/MacOS/track mcp
@@ -66,7 +70,7 @@ Keep TRACK open and ask for something like "draw the login flow on my TRACK canv
 | Tool | What it does |
 | --- | --- |
 | `get_drawing` | Returns the ink as data and as a picture. Your screen is never in it |
-| `draw` | Adds pen strokes, highlights, lines, arrows, rectangles, ellipses and text |
+| `draw` | Adds pen strokes, highlights, lines, arrows, rectangles, ellipses and text, and can replace items |
 | `undo` | Takes back the last change |
 | `clear` | Removes everything. Undo brings it back |
 
@@ -133,6 +137,8 @@ These work from any app on macOS. Change them in Settings.
 | Stop | <kbd>Esc</kbd> |
 | Tools: select, pen, highlighter, eraser, line, arrow, rectangle, ellipse, text | <kbd>V</kbd> <kbd>P</kbd> <kbd>H</kbd> <kbd>E</kbd> <kbd>L</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>O</kbd> <kbd>T</kbd> |
 | Write by voice, on macOS | <kbd>M</kbd> |
+| Ask AI | <kbd>I</kbd> |
+| Find on the canvas | <kbd>Cmd</kbd>+<kbd>F</kbd> |
 | Colors | <kbd>1</kbd> to <kbd>6</kbd> |
 | Undo, redo | <kbd>Cmd</kbd>+<kbd>Z</kbd>, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> |
 | Clear everything | <kbd>Cmd</kbd>+<kbd>Backspace</kbd> |

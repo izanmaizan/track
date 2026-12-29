@@ -2,10 +2,12 @@
 
 mod app;
 mod area;
+mod ask;
 mod bridge;
 mod files;
 mod host;
 mod mcp;
+mod search;
 mod settings;
 mod surface;
 mod ui;

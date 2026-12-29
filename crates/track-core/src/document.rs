@@ -63,7 +63,12 @@ impl Document {
     }
 
     pub fn add_all(&mut self, items: impl IntoIterator<Item = Item>) {
+        self.exchange(&[], items);
+    }
+
+    pub fn exchange(&mut self, old: &[Arc<Item>], items: impl IntoIterator<Item = Item>) {
         self.begin();
+        self.items.retain(|item| !old.iter().any(|o| Arc::ptr_eq(o, item)));
         self.items.extend(items.into_iter().map(Arc::new));
         self.commit();
     }
@@ -134,6 +139,18 @@ mod tests {
             color: [0, 0, 0, 255],
             width: 2.0,
         }
+    }
+
+    #[test]
+    fn one_undo_brings_back_what_was_exchanged() {
+        let mut doc = Document::from(vec![line(0.0), line(50.0)]);
+        let sketch = doc.items()[0].clone();
+        doc.exchange(&[sketch], [line(70.0), line(80.0)]);
+        assert_eq!(doc.items().len(), 3);
+        assert_eq!(*doc.items()[0], line(50.0));
+        doc.undo();
+        assert_eq!(*doc.items()[0], line(0.0));
+        assert_eq!(doc.items().len(), 2);
     }
 
     #[test]

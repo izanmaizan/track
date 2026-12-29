@@ -8,6 +8,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - AI assistants can read and add to the drawing through MCP, with `track mcp`. Off by default.
 - Writing by voice on macOS, with M.
+- Asking Claude from inside TRACK, typed or spoken, with I. It can also tidy a sketch or turn it into Mermaid code. Needs Claude Code.
+- Finding typed and handwritten words on the canvas, with Cmd+F. Handwriting is read on the Mac itself.
+- `draw` can replace items in one undo step.
+
+### Fixed
+
+- Messages now show while the trackpad is the drawing area.
+- Permission dialogs for the microphone can be clicked while drawing on the screen.
 
 ## [0.1.0] - 2026-12-29
 

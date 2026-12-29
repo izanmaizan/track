@@ -180,11 +180,14 @@ impl Surface {
         }
     }
 
-    pub fn insert(&mut self, items: Vec<Item>) {
+    pub fn insert(&mut self, items: Vec<Item>, instead_of: &[Arc<Item>]) {
         if matches!(self.gesture, Some(Gesture::Erase { .. } | Gesture::Move { .. })) {
             self.finish();
         }
-        self.doc.add_all(items);
+        if !instead_of.is_empty() {
+            self.selected = None;
+        }
+        self.doc.exchange(instead_of, items);
         self.dirty = true;
     }
 
@@ -537,7 +540,7 @@ mod tests {
         };
         surface.sample(sample(0.0, PointerPhase::Started), &settings);
         let kind = Kind::Text { pos: Point::default(), text: "AI".into(), size: 20.0 };
-        surface.insert(vec![Item { kind, color: [0, 0, 0, 255], width: 1.0 }]);
+        surface.insert(vec![Item { kind, color: [0, 0, 0, 255], width: 1.0 }], &[]);
         surface.sample(sample(90.0, PointerPhase::Ended), &settings);
         assert_eq!(surface.doc.items().len(), 2);
         assert!(matches!(surface.doc.items()[1].kind, Kind::Freehand(_)));

@@ -30,10 +30,8 @@ There are no dates, because this is volunteer work. Order shows priority. Pick a
 
 ## 5. AI and voice
 
-- Talk to an assistant from inside TRACK, so "draw the login flow" needs no second app.
-- Turn a rough sketch into clean shapes, or into Mermaid text.
-- Recognize handwriting on the device, so a canvas can be searched.
-- Work with local models.
+- Ask from inside TRACK with local models or services other than Claude.
+- Find handwriting on Windows and Linux.
 - A set of drawing tasks with scores, to notice when a change makes assistants draw worse.
 - Voice on Windows and Linux.
 

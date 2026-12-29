@@ -8,6 +8,7 @@ pub struct Capabilities {
     pub keys_in_other_apps: bool,
     pub virtual_pen: bool,
     pub speech: bool,
+    pub handwriting: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -21,6 +22,12 @@ pub enum Speech {
     Heard(String),
     Finished,
     Failed(String),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Reading {
+    pub guesses: Vec<String>,
+    pub area: [f32; 4],
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

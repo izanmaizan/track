@@ -59,6 +59,10 @@ pub fn ask_to_listen(on_answer: impl Fn(bool) + Send + 'static) {
     on_answer(false);
 }
 
+pub fn read_handwriting(_png: &[u8]) -> Result<Vec<Reading>, String> {
+    Ok(Vec::new())
+}
+
 pub struct Dictation(());
 
 impl Dictation {

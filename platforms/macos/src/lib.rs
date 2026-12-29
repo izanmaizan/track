@@ -1,5 +1,6 @@
 #![cfg(target_os = "macos")]
 
+mod handwriting;
 mod speech;
 
 use std::{path::Path, process::Command, ptr::NonNull};
@@ -18,6 +19,7 @@ use objc2_core_graphics::{
 };
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
+pub use handwriting::read_handwriting;
 pub use speech::{Dictation, ask_to_listen, speech_languages};
 pub use track_platform::*;
 
@@ -37,6 +39,7 @@ pub fn capabilities() -> Capabilities {
         click_through: true,
         virtual_pen: false,
         speech: speech::available(),
+        handwriting: true,
     }
 }
 

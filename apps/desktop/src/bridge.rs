@@ -43,7 +43,7 @@ pub enum Target {
 #[derive(Debug)]
 pub enum Action {
     Look,
-    Draw(Vec<Item>),
+    Draw { items: Vec<Item>, remove: Vec<usize> },
     Undo,
     Clear,
 }
@@ -136,7 +136,7 @@ fn serve(stream: &TcpStream, token: &str, proxy: &EventLoopProxy<AppEvent>) -> R
     let result = parse(&tool, arguments)
         .and_then(|(action, on)| {
             let (reply, answer) = mpsc::channel();
-            let drew = matches!(action, Action::Draw(_));
+            let drew = matches!(action, Action::Draw { .. });
             let request = Request { action, on, reply };
             proxy.send_event(AppEvent::Assistant(request)).ok().context("TRACK is closing")?;
             let drawing = answer.recv_timeout(TIMEOUT).context("TRACK did not answer")??;
@@ -209,22 +209,24 @@ fn parse(tool: &str, arguments: Value) -> Result<(Action, Option<Target>)> {
     struct Arguments {
         #[serde(default)]
         items: Vec<Entry>,
+        #[serde(default)]
+        remove: Vec<usize>,
         surface: Option<Target>,
     }
     let arguments = if arguments.is_null() { json!({}) } else { arguments };
-    let Arguments { items, surface } = serde_json::from_value(arguments)?;
+    let Arguments { items, remove, surface } = serde_json::from_value(arguments)?;
     let action = match tool {
         "get_drawing" => Action::Look,
         "undo" => Action::Undo,
         "clear" => Action::Clear,
         "draw" => {
-            ensure!(!items.is_empty(), "items is empty");
+            ensure!(!items.is_empty() || !remove.is_empty(), "items is empty");
             ensure!(items.len() <= MAX_ITEMS, "at most {MAX_ITEMS} items per call");
             let points: usize = items.iter().map(|e| e.points.len()).sum();
             ensure!(points <= MAX_POINTS, "at most {MAX_POINTS} points per call");
             let items = items.into_iter().enumerate();
             let items = items.map(|(i, e)| item(e).with_context(|| format!("item {i}")));
-            Action::Draw(items.collect::<Result<_>>()?)
+            Action::Draw { items: items.collect::<Result<_>>()?, remove }
         }
         _ => bail!("unknown tool: {tool}"),
     };
@@ -287,11 +289,12 @@ fn describe(drawing: &Drawing, picture: bool, drew: bool) -> Result<Value> {
         "item_count": drawing.items.len(),
     });
     if picture {
-        let recent = drawing.items.iter().rev().take(MAX_ITEMS).rev();
+        let recent = drawing.items.iter().enumerate().rev().take(MAX_ITEMS).rev();
         about["items"] = recent
-            .map(|item| {
+            .map(|(index, item)| {
                 let [r, g, b, _] = item.color;
                 let mut entry = json!({
+                    "index": index,
                     "type": match &item.kind {
                         Kind::Freehand(_) => "stroke",
                         Kind::Shape { shape: Shape::Line, .. } => "line",
@@ -317,7 +320,7 @@ fn describe(drawing: &Drawing, picture: bool, drew: bool) -> Result<Value> {
     if picture {
         let view = drawing.items.iter().map(|i| i.bounds()).fold(drawing.visible, Bounds::union);
         let scale = (PICTURE_SIDE / view.width().max(view.height())).min(1.0);
-        let data = STANDARD.encode(files::picture(&drawing.items, view, scale)?);
+        let data = STANDARD.encode(files::picture(&drawing.items, view, scale, "#c4c4c4")?);
         content.push(json!({ "type": "image", "data": data, "mimeType": "image/png" }));
     }
     Ok(json!({ "content": content, "isError": false }))
@@ -329,7 +332,7 @@ mod tests {
 
     fn draw(items: Value) -> Result<Vec<Item>> {
         match parse("draw", json!({ "items": items }))? {
-            (Action::Draw(items), _) => Ok(items),
+            (Action::Draw { items, .. }, _) => Ok(items),
             _ => unreachable!(),
         }
     }
