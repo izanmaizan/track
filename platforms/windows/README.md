@@ -1,6 +1,6 @@
 # TRACK for Windows
 
-A preview. It has run on one Windows 10 computer; [platform support](../../docs/PLATFORM_SUPPORT.md) lists what was checked. Your [platform report](https://github.com/izanmaizan/track/issues/new?template=platform_report.yml) matters.
+Works with a mouse, tested on one Windows 10 computer; [platform support](../../docs/PLATFORM_SUPPORT.md) lists what was checked. Your [platform report](https://github.com/izanmaizan/track/issues/new?template=platform_report.yml) matters.
 
 Download `windows-x64-preview.zip` from [Releases](https://github.com/izanmaizan/track/releases/latest), unpack it and open `track.exe`. It is not signed, so Windows may warn you the first time.
 

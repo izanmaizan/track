@@ -1,6 +1,6 @@
 # TRACK for Linux
 
-A preview. CI compiles it on Ubuntu, Debian, Fedora, Arch and openSUSE Tumbleweed. It has run on one Arch computer with X11 and i3; [platform support](../../docs/PLATFORM_SUPPORT.md) lists what was checked. Your [platform report](https://github.com/izanmaizan/track/issues/new?template=platform_report.yml) matters.
+Runs on X11. CI compiles it on Ubuntu, Debian, Fedora, Arch and openSUSE Tumbleweed. It has run on one Arch computer with X11 and i3; [platform support](../../docs/PLATFORM_SUPPORT.md) lists what was checked. Your [platform report](https://github.com/izanmaizan/track/issues/new?template=platform_report.yml) matters.
 
 Download `linux-x64-preview.tar.gz` from [Releases](https://github.com/izanmaizan/track/releases/latest), unpack it and run `./track`. To build it yourself:
 

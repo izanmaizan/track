@@ -31,7 +31,7 @@ You can also dictate text, or let an AI assistant draw for you through [MCP](#ai
 TRACK is written in Rust and draws with the GPU. It has no account and does not record your screen. Nothing leaves your computer unless you turn on AI assistants or online speech recognition.
 
 > [!NOTE]
-> TRACK is young. macOS on Apple Silicon is the platform we use and test. Windows and Linux are previews that have run on one computer each and need more testers. The Android app has not been started. [Platform support](docs/PLATFORM_SUPPORT.md) lists what has been checked and how.
+> TRACK is young. macOS on Apple Silicon is the platform we use and test. Windows works with a mouse and Linux runs on X11, each tested on one computer, and both need more testers. The Android app has not been started. [Platform support](docs/PLATFORM_SUPPORT.md) lists what has been checked and how.
 
 ## Your finger is where the ink is
 
@@ -87,8 +87,8 @@ Get the latest build from [Releases](https://github.com/izanmaizan/track/release
 | System | File | State |
 | --- | --- | --- |
 | <img src="docs/images/logos/apple.svg" alt="" height="16"> macOS 12 or newer | `macos-universal.zip` | Tested on Apple Silicon |
-| <img src="docs/images/logos/windows.svg" alt="" height="16"> Windows, 64-bit | `windows-x64-preview.zip` | Preview, tried on Windows 10 |
-| <img src="docs/images/logos/linux.svg" alt="" height="16"> Linux, 64-bit | `linux-x64-preview.tar.gz` | Preview, tried on Arch with X11 |
+| <img src="docs/images/logos/windows.svg" alt="" height="16"> Windows, 64-bit | `windows-x64-preview.zip` | Works with a mouse. Tested on Windows 10 |
+| <img src="docs/images/logos/linux.svg" alt="" height="16"> Linux, 64-bit | `linux-x64-preview.tar.gz` | Runs on X11. Tested on Arch, mouse drawing needs testers |
 
 On macOS, move `TRACK.app` to Applications. The app is not notarized by Apple yet, so the first launch is blocked: open System Settings, Privacy & Security, and choose Open Anyway.
 
@@ -159,8 +159,8 @@ On every system, the whole trackpad is the pen and it covers the whole drawing a
 | Platform | Canvas | Draw on screen | Trackpad as drawing area | AI assistants | Voice |
 | --- | --- | --- | --- | --- | --- |
 | <img src="docs/images/logos/apple.svg" alt="" height="16"> [macOS](platforms/macos) | Works | Works | Works | Works | New, needs testers |
-| <img src="docs/images/logos/windows.svg" alt="" height="16"> [Windows](platforms/windows) | Preview | Preview | Planned | Preview | Planned |
-| <img src="docs/images/logos/linux.svg" alt="" height="16"> [Linux](platforms/linux) | Preview | Preview | Planned | Preview | Planned |
+| <img src="docs/images/logos/windows.svg" alt="" height="16"> [Windows](platforms/windows) | Works | Works with a mouse | Planned | Through MCP | Planned |
+| <img src="docs/images/logos/linux.svg" alt="" height="16"> [Linux](platforms/linux) | Runs, needs testers | Runs, needs testers | Planned | Through MCP | Planned |
 | <img src="docs/images/logos/android.svg" alt="" height="16"> [Android](platforms/android) | Planned | Planned | Does not apply | Planned | Planned |
 
 ## How it is built
