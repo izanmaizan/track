@@ -7,7 +7,7 @@
   <a href="https://github.com/izanmaizan/track/releases/latest"><img src="https://img.shields.io/github/v/release/izanmaizan/track?color=D9502F" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/izanmaizan/track?color=D9502F" alt="MIT license"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-D9502F" alt="Contributions welcome"></a>
-  <a href="#support"><img src="https://img.shields.io/badge/donate-QRIS-D9502F" alt="Donate with QRIS"></a>
+  <a href="#support"><img src="https://img.shields.io/badge/donate-GitHub%20or%20QRIS-D9502F" alt="Donate through GitHub Sponsors or QRIS"></a>
 </p>
 
 <p align="center">
@@ -159,6 +159,8 @@ For code, start with [CONTRIBUTING.md](CONTRIBUTING.md) and the issues labeled [
 ## Support
 
 TRACK is free. Donations go toward Apple notarization, so the app opens without a warning, and toward testing on Windows and Linux.
+
+From anywhere, use [GitHub Sponsors](https://github.com/sponsors/izanmaizan), once or monthly. From Indonesia, use Saweria:
 
 <a href="https://saweria.co/izanmaizan"><img src="docs/images/saweria-qr.svg" alt="QR code that opens saweria.co/izanmaizan" width="180"></a>
 

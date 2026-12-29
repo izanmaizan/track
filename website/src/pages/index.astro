@@ -17,7 +17,7 @@ import Hero from '../components/Hero.astro';
 import PageInk from '../components/PageInk.astro';
 import Tour from '../components/Tour.astro';
 import Base from '../layouts/Base.astro';
-import { doc, firstIssues, releases, repo, report, saweria } from '../links';
+import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../links';
 ---
 
 <Base
@@ -158,7 +158,10 @@ cargo run --release</code></pre>
         Donations go toward Apple notarization, so the app opens without a warning, and toward testing on Windows and
         Linux.
       </p>
-      <div class="actions"><a class="button" href={saweria}>Donate on Saweria</a></div>
+      <div class="actions">
+        <a class="button" href={sponsors}>Sponsor on GitHub</a>
+        <a href={saweria}>Donate on Saweria</a>
+      </div>
     </div>
     <a class="qr" href={saweria}>
       <img src={qr} alt="QR code that opens saweria.co/izanmaizan" width="200" height="200" loading="lazy" />
