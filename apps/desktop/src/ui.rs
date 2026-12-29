@@ -558,7 +558,7 @@ pub fn toolbar(
             ui.horizontal(|ui| message(ui, status, commands));
         }
     };
-    frame.show(ui, body).response.rect.size()k
+    frame.show(ui, body).response.rect.size()
 }
 
 pub fn finger_area(ui: &Ui, area: egui::Rect, settings: &Settings, keys: bool, note: Option<&str>) {
