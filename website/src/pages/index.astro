@@ -1,6 +1,18 @@
 ---
 import { Image } from 'astro:assets';
 import desktop from '../../../docs/images/desktop.jpg';
+import coffeeButton from '../../../docs/images/buy-me-a-coffee.png';
+import qr from '../../../docs/images/saweria-qr.svg?url';
+import Android from '../logos/android.svg';
+import Apple from '../logos/apple.svg';
+import Arch from '../logos/archlinux.svg';
+import Debian from '../logos/debian.svg';
+import Fedora from '../logos/fedora.svg';
+import Linux from '../logos/linux.svg';
+import OpenSuse from '../logos/opensuse.svg';
+import Rust from '../logos/rust.svg';
+import Ubuntu from '../logos/ubuntu.svg';
+import Windows from '../logos/windows.svg';
 import Hero from '../components/Hero.astro';
 import PageInk from '../components/PageInk.astro';
 import Tour from '../components/Tour.astro';
@@ -49,22 +61,31 @@ import { coffee, doc, firstIssues, releases, repo, report, saweria } from '../li
         </thead>
         <tbody>
           <tr>
-            <th scope="row">macOS 12 or newer</th>
+            <th scope="row"><Apple width={22} height={22} />macOS 12 or newer</th>
             <td>Works. Tested on Apple Silicon.</td>
             <td><a href={releases}>Download</a></td>
           </tr>
           <tr>
-            <th scope="row">Windows, 64-bit</th>
+            <th scope="row"><Windows width={22} height={22} />Windows, 64-bit</th>
             <td>Preview. It compiles, and nobody has reported using it yet. Finger drawing is planned.</td>
             <td><a href={releases}>Try the preview</a></td>
           </tr>
           <tr>
-            <th scope="row">Linux, 64-bit</th>
-            <td>Preview, built on Ubuntu, Debian, Fedora, Arch and openSUSE. Finger drawing is planned.</td>
+            <th scope="row"><Linux width={22} height={22} />Linux, 64-bit</th>
+            <td>
+              Preview. Finger drawing is planned. Built on
+              <ul class="distros">
+                <li><Ubuntu width={18} height={18} />Ubuntu</li>
+                <li><Debian width={18} height={18} />Debian</li>
+                <li><Fedora width={18} height={18} />Fedora</li>
+                <li><Arch width={18} height={18} />Arch</li>
+                <li><OpenSuse width={18} height={18} />openSUSE</li>
+              </ul>
+            </td>
             <td><a href={doc('platforms/linux/README.md')}>Setup by distribution</a></td>
           </tr>
           <tr>
-            <th scope="row">Android</th>
+            <th scope="row"><Android width={22} height={22} />Android</th>
             <td>Not started. There is a plan, and room for someone to lead it.</td>
             <td><a href={doc('platforms/android/README.md')}>Read the plan</a></td>
           </tr>
@@ -113,7 +134,7 @@ import { coffee, doc, firstIssues, releases, repo, report, saweria } from '../li
     <h2>Help bring it to every trackpad</h2>
     <div>
       <p class="lead">
-        TRACK is written in Rust, with one drawing engine and a small adapter for each system. Windows and Linux are
+        <Rust class="rust" width={24} height={24} />TRACK is written in Rust, with one drawing engine and a small adapter for each system. Windows and Linux are
         waiting for someone who has the hardware.
       </p>
       <copy-code>
@@ -126,9 +147,24 @@ cargo run --release</code></pre>
         <li><a href={report}>Report how it runs on your computer</a><span>No code needed.</span></li>
         <li><a href={firstIssues}>Take a first issue</a><span>Small changes, described step by step.</span></li>
         <li><a href={`${repo}/discussions`}>Ask or suggest something</a><span>Discussions are open to everyone.</span></li>
-        <li><a href={coffee}>Buy me a coffee</a><span>From Indonesia, use <a href={saweria}>Saweria</a>.</span></li>
       </ul>
     </div>
+  </section>
+
+  <section id="donate" class="donate wrap">
+    <div>
+      <h2>Keep TRACK free</h2>
+      <p class="lead">
+        Donations go toward Apple notarization, so the app opens without a warning, and toward testing on Windows and
+        Linux.
+      </p>
+      <a class="coffee" href={coffee}><Image src={coffeeButton} alt="Buy me a coffee" width={272} /></a>
+      <p class="note">By card, from anywhere.</p>
+    </div>
+    <a class="qr" href={saweria}>
+      <img src={qr} alt="QR code that opens saweria.co/izanmaizan" width="176" height="176" loading="lazy" />
+      <span><strong>Saweria</strong>From Indonesia, scan or tap to pay with QRIS.</span>
+    </a>
   </section>
   <PageInk />
 </Base>

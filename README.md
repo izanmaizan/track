@@ -7,6 +7,7 @@
   <a href="https://github.com/izanmaizan/track/releases/latest"><img src="https://img.shields.io/github/v/release/izanmaizan/track?color=D9502F" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/izanmaizan/track?color=D9502F" alt="MIT license"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-D9502F" alt="Contributions welcome"></a>
+  <a href="#support"><img src="https://img.shields.io/badge/buy_me_a_coffee-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
 </p>
 
 <p align="center">
@@ -53,9 +54,9 @@ Get the latest build from [Releases](https://github.com/izanmaizan/track/release
 
 | System | File | State |
 | --- | --- | --- |
-| macOS 12 or newer | `macos-universal.zip` | Tested on Apple Silicon |
-| Windows, 64-bit | `windows-x64-preview.zip` | Compiles, needs testers |
-| Linux, 64-bit | `linux-x64-preview.tar.gz` | Compiles, needs testers |
+| <img src="docs/images/logos/apple.svg" alt="" height="16"> macOS 12 or newer | `macos-universal.zip` | Tested on Apple Silicon |
+| <img src="docs/images/logos/windows.svg" alt="" height="16"> Windows, 64-bit | `windows-x64-preview.zip` | Compiles, needs testers |
+| <img src="docs/images/logos/linux.svg" alt="" height="16"> Linux, 64-bit | `linux-x64-preview.tar.gz` | Compiles, needs testers |
 
 On macOS, move `TRACK.app` to Applications. The app is not notarized by Apple yet, so the first launch is blocked: open System Settings, Privacy & Security, and choose Open Anyway.
 
@@ -112,10 +113,10 @@ On every system, the whole trackpad is the pen and it covers the whole drawing a
 
 | Platform | Canvas | Draw on screen | Trackpad as drawing area |
 | --- | --- | --- | --- |
-| [macOS](platforms/macos) | Works | Works | Works |
-| [Windows](platforms/windows) | Preview | Preview | Planned |
-| [Linux](platforms/linux) | Preview | Preview | Planned |
-| [Android](platforms/android) | Planned | Planned | Does not apply |
+| <img src="docs/images/logos/apple.svg" alt="" height="16"> [macOS](platforms/macos) | Works | Works | Works |
+| <img src="docs/images/logos/windows.svg" alt="" height="16"> [Windows](platforms/windows) | Preview | Preview | Planned |
+| <img src="docs/images/logos/linux.svg" alt="" height="16"> [Linux](platforms/linux) | Preview | Preview | Planned |
+| <img src="docs/images/logos/android.svg" alt="" height="16"> [Android](platforms/android) | Planned | Planned | Does not apply |
 
 ## How it is built
 
@@ -147,7 +148,11 @@ For code, start with [CONTRIBUTING.md](CONTRIBUTING.md) and the issues labeled [
 
 ## Support
 
-TRACK is free. If it is useful to you, you can [buy me a coffee](https://buymeacoffee.com/izanmaizanm), or use [Saweria](https://saweria.co/izanmaizan) from Indonesia.
+TRACK is free. Donations go toward Apple notarization, so the app opens without a warning, and toward testing on Windows and Linux.
+
+| From anywhere, by card | From Indonesia, with QRIS |
+| :---: | :---: |
+| <a href="https://buymeacoffee.com/izanmaizanm"><img src="docs/images/buy-me-a-coffee.png" alt="Buy me a coffee" width="220"></a> | <a href="https://saweria.co/izanmaizan"><img src="docs/images/saweria-qr.svg" alt="QR code that opens saweria.co/izanmaizan" width="160"></a><br>Scan to open [Saweria](https://saweria.co/izanmaizan) |
 
 ## License
 

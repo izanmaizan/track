@@ -2,6 +2,8 @@
 import { Image } from 'astro:assets';
 import cargo from '../../../Cargo.toml?raw';
 import crab from '../crab.png';
+import Apple from '../logos/apple.svg';
+import GitHub from '../logos/github.svg';
 import { releases, repo } from '../links';
 
 const version = cargo.match(/^version = "(.+)"/m)?.[1];
@@ -24,8 +26,8 @@ const version = cargo.match(/^version = "(.+)"/m)?.[1];
   <div class="intro">
     <p class="lead">Circle a number in a meeting or sketch an arrow on a design. No stylus and no drawing tablet, only your finger.</p>
     <div class="actions">
-      <a class="button" href={releases}>Download for macOS</a>
-      <a class="plain" href={repo}>Source on GitHub</a>
+      <a class="button" href={releases}><Apple width={18} height={18} />Download for macOS</a>
+      <a class="plain" href={repo}><GitHub width={18} height={18} />Source on GitHub</a>
     </div>
     <p class="note">Version {version}, macOS 12 or newer. Free and open source.</p>
   </div>
