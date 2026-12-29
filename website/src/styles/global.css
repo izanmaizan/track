@@ -49,7 +49,7 @@ h1 { font-size: 10.4cqi; line-height: 1.06; letter-spacing: -0.04em; padding-inl
 .crab img { width: 100%; height: auto; }
 .crab svg { position: absolute; top: 0; left: 0; width: 100%; }
 .written { stroke-dasharray: 1; animation: write 2.4s ease-in-out both; }
-.assistant { position: absolute; z-index: 1; top: 0; left: 33%; width: 31%; margin-top: 12.6%; pointer-events: none; }
+.assistant { position: absolute; z-index: 1; top: 0; left: 34%; width: 17%; margin-top: 22%; pointer-events: none; }
 @keyframes write { from { stroke-dashoffset: 1; } }
 .voice-bars path { transform-box: fill-box; transform-origin: center; animation: speak 0.9s ease-in-out infinite alternate; }
 .voice-bars path:nth-child(2n) { animation-duration: 0.7s; }

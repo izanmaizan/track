@@ -10,7 +10,7 @@
     <path d="M82 88L74 66l18 8 2-22 17 12 8-22 16 15 19-20 19 20 16-15 8 22 17-12 2 22 18-8-8 22z" fill="#dc502e" stroke="#dc502e" stroke-width="3" stroke-linejoin="round"/>
     <path d="M66 88c14-26 48-38 88-38s74 12 88 38c-6 30-42 54-88 54S72 118 66 88z" fill="#dc502e"/>
     <path d="M66 88c6 30 42 54 88 54s82-24 88-54c-14 22-46 38-88 38S80 110 66 88z" fill="#b73a23"/>
-    <text x="154" y="102" text-anchor="middle" font-size="28" font-weight="600" letter-spacing="-.4" fill="#fff6ec">AI Assist</text>
+    <text x="154" y="110" text-anchor="middle" font-size="52" font-weight="700" letter-spacing="-.4" fill="#fff6ec">AI</text>
   </g>
   <g class="voice-bars" stroke="#151413" stroke-width="5" stroke-linecap="round"><path d="M6 60v8"/><path d="M15 53v22"/><path d="M24 46v36"/><path d="M33 55v18"/></g>
 </svg>
