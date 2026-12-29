@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-29
+
 ### Fixed
 
 - Key hints say Ctrl instead of Cmd on Windows and Linux, and the link to an exported file no longer mentions Finder there.
@@ -41,6 +43,7 @@ First public release. macOS is the tested platform. The Windows and Linux builds
 - PNG, SVG and PDF export.
 - Preview adapters for Windows and Linux.
 
-[Unreleased]: https://github.com/izanmaizan/track/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/izanmaizan/track/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/izanmaizan/track/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/izanmaizan/track/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/izanmaizan/track/releases/tag/v0.1.0
