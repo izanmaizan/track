@@ -60,6 +60,16 @@ Get the latest build from [Releases](https://github.com/izanmaizan/track/release
 
 On macOS, move `TRACK.app` to Applications. The app is not notarized by Apple yet, so the first launch is blocked: open System Settings, Privacy & Security, and choose Open Anyway.
 
+### Homebrew on macOS
+
+```sh
+brew tap izanmaizan/tap
+brew trust --cask izanmaizan/tap/track-draw
+brew install --cask track-draw
+```
+
+Homebrew asks you to trust a tap that is not its own, which is what the second line does. The first launch is blocked here too.
+
 ### Build from source
 
 You need [Rust](https://rustup.rs) 1.95 or newer.
