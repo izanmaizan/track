@@ -145,4 +145,4 @@ For code, start with [CONTRIBUTING.md](CONTRIBUTING.md) and the issues labeled [
 
 TRACK was created by [izanmaizan](https://github.com/izanmaizan) and is available under the [MIT License](LICENSE).
 
-The crab is our own drawing, inspired by [Ferris](https://rustacean.net), the mascot of the Rust community. TRACK is not affiliated with the Rust Foundation. The mascot and the device illustrations were made with Gemini. The canvas picture is a real screenshot of a sample drawing.
+The crab is an original character inspired by [Ferris](https://rustacean.net), the mascot of the Rust community. TRACK is not affiliated with the Rust Foundation. The mascot and the device illustrations were made with Gemini. The canvas picture is a real screenshot of a sample drawing.

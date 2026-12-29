@@ -50,8 +50,8 @@ jobs:
         run: zypper --non-interactive install tar gzip
       - uses: actions/checkout@v7
       - run: ./platforms/linux/install-deps.sh
-      - run: curl --proto '=https' -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal && echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-      - run: cargo build --locked
+      - run: curl --proto '=https' -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      - run: '"$HOME/.cargo/bin/cargo" build --locked'
 
   android:
     name: Android (drawing engine)

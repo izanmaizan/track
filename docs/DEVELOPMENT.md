@@ -28,3 +28,5 @@ cargo clippy --workspace --target x86_64-unknown-linux-gnu
 egui 0.38.1 asks for a font crate version that was never published. TRACK depends on `epaint_default_fonts` directly and registers the font itself instead of using egui's `default_fonts` feature.
 
 Dependencies are optimized in development builds, because tessellation runs on every frame of a stroke and is too slow without it.
+
+`resvg` and `svg2pdf` must use the same version of `usvg`, so Dependabot leaves `resvg` alone. Update the two together by hand.
