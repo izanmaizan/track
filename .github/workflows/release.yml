@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { name: macos-universal, os: macos-latest }
+          - { name: windows-x64-preview, os: windows-latest }
+          - { name: linux-x64-preview, os: ubuntu-22.04 }
+    defaults:
+      run:
+        shell: bash
+    env:
+      ARTIFACT: TRACK-${{ github.ref_name }}-${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+      - if: runner.os == 'macOS'
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          ./platforms/macos/bundle.sh universal
+          ditto -c -k --keepParent target/TRACK.app "$ARTIFACT.zip"
+      - if: runner.os == 'Windows'
+        run: |
+          cargo build --release --locked
+          7z a "$ARTIFACT.zip" ./target/release/track.exe ./LICENSE
+      - if: runner.os == 'Linux'
+        run: |
+          ./platforms/linux/install-deps.sh
+          cargo build --release --locked
+          tar -czf "$ARTIFACT.tar.gz" -C target/release track -C "$PWD" LICENSE
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: TRACK-*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - run: cd dist && sha256sum TRACK-* > SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="## [${GITHUB_REF_NAME#v}]" 'index($0, v) == 1 { on = 1; next } /^## |^\[/ { on = 0 } on' CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --title "TRACK $GITHUB_REF_NAME" --notes-file notes.md --verify-tag

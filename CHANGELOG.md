@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-29
+
+First public release. macOS is the tested platform. The Windows and Linux builds compile and pass the unit tests, but nobody has used them yet.
+
+### Added
+
+- The trackpad as drawing area, with Option+Tab or Space twice, and an editor for the area on screen.
+- Drawing over other apps on every display, with a floating toolbar and a click-through mode.
+- An infinite canvas that saves itself.
+- Pen, highlighter, eraser, line, arrow, rectangle, ellipse, text, selection, undo and redo.
+- Click pressure on Force Touch trackpads.
+- PNG, SVG and PDF export.
+- Preview adapters for Windows and Linux.
+
+[Unreleased]: https://github.com/izanmaizan/track/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/izanmaizan/track/releases/tag/v0.1.0

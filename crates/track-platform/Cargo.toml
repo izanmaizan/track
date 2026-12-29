@@ -1,0 +1,9 @@
+[package]
+name = "track-platform"
+description = "Types shared by the TRACK app and its operating system adapters"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true

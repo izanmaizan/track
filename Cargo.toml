@@ -1,0 +1,32 @@
+[workspace]
+resolver = "3"
+members = ["apps/desktop", "crates/*", "platforms/macos", "platforms/windows", "platforms/linux"]
+default-members = ["apps/desktop"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["izanmaizan (https://github.com/izanmaizan)"]
+repository = "https://github.com/izanmaizan/track"
+rust-version = "1.95"
+
+[workspace.dependencies]
+track-core = { path = "crates/track-core" }
+track-platform = { path = "crates/track-platform" }
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 2
+
+[profile.dev.package.track-core]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+strip = true

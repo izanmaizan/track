@@ -1,0 +1,31 @@
+name: Platform report
+description: Tell us what works on your computer, no code needed
+labels: [platform report]
+body:
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: Fedora 43, GNOME on Wayland, ThinkPad X1, AMD graphics
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: TRACK version or commit
+    validations: { required: true }
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What worked?
+      options:
+        - label: TRACK starts and shows the canvas
+        - label: Drawing on the canvas
+        - label: The overlay is transparent and above other apps
+        - label: Clicks reach the app underneath in interact mode
+        - label: Global shortcuts
+        - label: Export to PNG, SVG and PDF
+        - label: More than one display
+  - type: textarea
+    id: notes
+    attributes:
+      label: What did not work?

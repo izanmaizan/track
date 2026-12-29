@@ -1,0 +1,32 @@
+# Platform support
+
+| Platform | Status |
+| --- | --- |
+| macOS, Apple Silicon | Works. Tested on a MacBook Air M2, macOS 26.5, one external display |
+| macOS, Intel | Not tested |
+| Windows | Preview. Compiles, not tested by a person |
+| Linux, X11 and Wayland | Preview. Compiles, not tested by a person |
+| Android | Not started. Only the drawing engine compiles |
+
+## Tested on macOS
+
+| Feature | Result |
+| --- | --- |
+| Canvas rendering, all tools | Seen on screen |
+| Overlay above other apps and the menu bar | Seen on screen |
+| Click-through while using apps, toolbar still reachable | Checked with synthetic events |
+| Pen, highlighter, arrow and undo on the overlay | Checked with synthetic events |
+| PNG export from the overlay | File checked |
+| SVG and PDF export | Unit tests only |
+| Leaving annotation returns to the previous app | Seen once, from Chrome |
+| Overlay above another app's full-screen Space | Fix made, not confirmed |
+| Finger drawing on the overlay | One real stroke seen, landing where the finger was |
+| Area editor: resize, move, Start | Checked with synthetic events |
+| Space twice from another app | Not tested |
+| Click pressure, pinch and two-finger pan | Not tested with a hand on the trackpad |
+| Two displays with different scales | Overlay size and position checked |
+| Plugging and unplugging a display while drawing | Not tested |
+
+## Virtual pen
+
+Other apps accept pen input only from a HID device. On macOS that is a HIDDriverKit system extension, which needs a paid developer account, an entitlement granted by Apple and the user's approval. Windows needs a signed driver using the Virtual HID Framework. Linux can do it from user space with `uinput`. None of this exists in TRACK, and Settings shows it as not available.

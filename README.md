@@ -1,0 +1,148 @@
+<p align="center">
+  <img src="docs/images/banner.png" alt="TRACK: draw on your screen with the trackpad you already have. The logo, a trackpad with a vermilion ink stroke, and an orange crab holding a stylus standing on top of it" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/izanmaizan/track/actions/workflows/ci.yml"><img src="https://github.com/izanmaizan/track/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/izanmaizan/track/releases/latest"><img src="https://img.shields.io/github/v/release/izanmaizan/track?color=D9502F" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/izanmaizan/track?color=D9502F" alt="MIT license"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-D9502F" alt="Contributions welcome"></a>
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#keys">Keys</a> ·
+  <a href="ROADMAP.md">Roadmap</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+Press <kbd>Option</kbd>+<kbd>Tab</kbd> and the whole trackpad becomes a drawing surface over whatever is on your screen. Circle a number in a meeting, sketch an arrow on a design, or explain a diagram while teaching. Press <kbd>Esc</kbd> and your cursor is back.
+
+You do not need a stylus, an S Pen or a drawing tablet. Your finger on the trackpad is enough.
+
+TRACK is written in Rust and draws with the GPU. It has no account, sends nothing over the network and does not record your screen.
+
+> [!NOTE]
+> TRACK is young. macOS on Apple Silicon is the platform we use and test. Windows and Linux builds are previews that need testers, and the Android app has not been started. [Platform support](docs/PLATFORM_SUPPORT.md) lists what has been checked and how.
+
+## Your finger is where the ink is
+
+<img src="docs/images/how-it-works.jpg" alt="A laptop with the same curve on its screen and on its trackpad, with a finger at the upper right end of the curve" width="100%">
+
+A mouse moves a cursor from where it was. TRACK works like a pen tablet: the top right corner of the trackpad is the top right corner of the drawing area. The area keeps the proportions of your trackpad, so a circle stays a circle, and you choose which part of the screen it covers.
+
+## What it does
+
+<img src="docs/images/canvas.png" alt="The TRACK canvas with pen strokes, a highlighter, shapes, an arrow and text" width="100%">
+
+- Draws over every app on every display, with a mode that lets clicks through to the app underneath.
+- Has an infinite canvas with pan, zoom, and dots, grid or lined paper. It saves by itself.
+- Includes pen, highlighter, eraser, line, arrow, rectangle, ellipse, text and selection, with undo for all of them.
+- Reads click pressure on Force Touch trackpads, so the pen gets wider as you press harder.
+- Exports transparent PNG and SVG, and PDF from the canvas.
+
+## Install
+
+### Download
+
+Get the latest build from [Releases](https://github.com/izanmaizan/track/releases/latest).
+
+| System | File | State |
+| --- | --- | --- |
+| macOS 12 or newer | `macos-universal.zip` | Tested on Apple Silicon |
+| Windows, 64-bit | `windows-x64-preview.zip` | Compiles, needs testers |
+| Linux, 64-bit | `linux-x64-preview.tar.gz` | Compiles, needs testers |
+
+On macOS, move `TRACK.app` to Applications. The app is not notarized by Apple yet, so the first launch is blocked: open System Settings, Privacy & Security, and choose Open Anyway.
+
+### Build from source
+
+You need [Rust](https://rustup.rs) 1.95 or newer.
+
+```sh
+git clone https://github.com/izanmaizan/track.git
+cd track
+cargo run --release
+```
+
+macOS also needs the Xcode command line tools (`xcode-select --install`). On Linux, run `./platforms/linux/install-deps.sh` first. It recognizes Debian, Ubuntu, Fedora, Arch, openSUSE and distributions based on them.
+
+Each platform has its own guide: [macOS](platforms/macos), [Windows](platforms/windows), [Linux](platforms/linux), [Android](platforms/android).
+
+## Keys
+
+These work from any app on macOS. Change them in Settings.
+
+| Action | Key |
+| --- | --- |
+| Trackpad as drawing area, on or off | <kbd>Option</kbd>+<kbd>Tab</kbd> |
+| Draw on the screen with the pointer | <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> |
+| Switch between drawing and using apps | <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> |
+| Open the canvas and Settings | <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> |
+
+<details>
+<summary>All other keys</summary>
+
+| Action | Key |
+| --- | --- |
+| Start drawing | <kbd>Space</kbd> twice |
+| Choose the area on screen, then Start | <kbd>Space</kbd> twice, hold the second press |
+| Stop | <kbd>Esc</kbd> |
+| Tools: select, pen, highlighter, eraser, line, arrow, rectangle, ellipse, text | <kbd>V</kbd> <kbd>P</kbd> <kbd>H</kbd> <kbd>E</kbd> <kbd>L</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>O</kbd> <kbd>T</kbd> |
+| Colors | <kbd>1</kbd> to <kbd>6</kbd> |
+| Undo, redo | <kbd>Cmd</kbd>+<kbd>Z</kbd>, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> |
+| Clear everything | <kbd>Cmd</kbd>+<kbd>Backspace</kbd> |
+| Export PNG | <kbd>Cmd</kbd>+<kbd>E</kbd> |
+| Reset zoom | <kbd>Cmd</kbd>+<kbd>0</kbd> |
+| Quit | <kbd>Cmd</kbd>+<kbd>Q</kbd> |
+
+Space works from other apps only with Input Monitoring permission. On Windows and Linux, read Ctrl for Cmd. The drawing area key there is Ctrl+Alt+D, but reading the trackpad is not implemented yet.
+
+</details>
+
+## Where it is going
+
+<img src="docs/images/vision.jpg" alt="Illustration of the goal: the same drawing app on a laptop, a desktop computer, a second laptop and a tablet" width="100%">
+
+The picture shows the goal, not the current state. The [roadmap](ROADMAP.md) has the steps, and most of them are open for anyone to take.
+
+| Platform | Canvas | Draw on screen | Trackpad as drawing area |
+| --- | --- | --- | --- |
+| [macOS](platforms/macos) | Works | Works | Works |
+| [Windows](platforms/windows) | Preview | Preview | Planned |
+| [Linux](platforms/linux) | Preview | Preview | Planned |
+| [Android](platforms/android) | Planned | Planned | Does not apply |
+
+## How it is built
+
+```
+apps/desktop            windows, interface and files
+crates/track-core       strokes, undo, geometry, tessellation and export
+crates/track-platform   types shared by the platform adapters
+platforms/              one folder per operating system
+```
+
+The drawing engine knows nothing about operating systems. It has unit tests and also compiles for Android. All unsafe code sits in the platform adapters. [Architecture](docs/ARCHITECTURE.md) follows a stroke from finger to pixel, and [Input](docs/INPUT_SYSTEM.md) explains what macOS allows an app to read.
+
+Built on [egui](https://github.com/emilk/egui), [wgpu](https://github.com/gfx-rs/wgpu), [winit](https://github.com/rust-windowing/winit), [lyon](https://github.com/nical/lyon), [iTriangle](https://github.com/iShape-Rust/iTriangle) and [resvg](https://github.com/linebender/resvg).
+
+## Known limits
+
+- TRACK is not a virtual pen tablet. Photoshop, Krita and other apps do not receive pen input from it.
+- macOS gives finger positions only to the focused app, so finger drawing stops when another app comes to the front.
+- Drawings on the screen are gone when TRACK quits, unless you export them. The canvas is saved.
+
+## Contributing
+
+You do not need to know Rust to help. A [platform report](https://github.com/izanmaizan/track/issues/new?template=platform_report.yml) from your Windows or Linux computer tells us more than a week of guessing.
+
+For code, start with [CONTRIBUTING.md](CONTRIBUTING.md) and the issues labeled [good first issue](https://github.com/izanmaizan/track/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Questions and ideas go to [Discussions](https://github.com/izanmaizan/track/discussions). [GOVERNANCE.md](GOVERNANCE.md) describes how decisions are made and how contributors become maintainers.
+
+<a href="https://github.com/izanmaizan/track/graphs/contributors"><img src="https://contrib.rocks/image?repo=izanmaizan/track" alt="Contributors"></a>
+
+## License
+
+TRACK was created by [izanmaizan](https://github.com/izanmaizan) and is available under the [MIT License](LICENSE).
+
+The crab is our own drawing, inspired by [Ferris](https://rustacean.net), the mascot of the Rust community. TRACK is not affiliated with the Rust Foundation. The mascot and the device illustrations were made with Gemini. The canvas picture is a real screenshot of a sample drawing.
