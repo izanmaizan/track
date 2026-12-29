@@ -60,7 +60,8 @@ h1 { font-size: 10.4cqi; line-height: 1.06; letter-spacing: -0.04em; padding-inl
 .desktop img { margin-top: 2.2rem; }
 figure { margin-top: 2.2rem; }
 figcaption { margin-top: 0.7rem; font-size: 0.9375rem; color: var(--soft); }
-.platforms .lead { margin-top: 0.8rem; }
+.pen { padding-block: 4rem 5rem; border-top: 1px solid var(--line); }
+.pen .lead { margin-top: 0.8rem; }
 .page-draw { padding-block: 0 5rem; }
 .page-draw .actions { margin-top: 1.8rem; }
 .shortcut { display: none; color: var(--soft); }
@@ -85,7 +86,7 @@ kbd { display: inline-block; padding: 0.15rem 0.5rem; border: 1px solid #cbc7c1;
 .toolbar :focus-visible { outline-color: #f3f1ee; outline-offset: -3px; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 
-.tour { display: block; padding-block: 4rem 7rem; border-top: 1px solid var(--line); }
+.tour { display: block; padding-block: 4rem 5rem; border-top: 1px solid var(--line); }
 .shot { position: relative; margin-top: 2.2rem; }
 .shot img { width: 100%; border-radius: 12px; }
 .shot svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #ff6a45; overflow: visible; }
@@ -99,7 +100,7 @@ video { pointer-events: none; }
 .voice .wrap { border-top: 1px solid var(--line); padding-top: 4rem; }
 .voice .lead { margin-top: 0.8rem; }
 .voice .note { margin-top: 1rem; max-width: 38rem; }
-.voice video { display: block; width: max(100%, 56rem); height: auto; mix-blend-mode: multiply; }
+.voice video { display: block; width: max(100%, 56rem); height: auto; margin-block: -2.5rem -3.5rem; mix-blend-mode: multiply; }
 .assistants { padding-block: 3rem 5rem; }
 .assistants video { display: block; width: 100%; height: auto; margin-block: 1rem; mix-blend-mode: multiply; }
 .connect { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 4rem; }
