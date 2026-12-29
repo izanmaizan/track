@@ -160,7 +160,9 @@ For code, start with [CONTRIBUTING.md](CONTRIBUTING.md) and the issues labeled [
 
 TRACK is free. Donations go toward Apple notarization, so the app opens without a warning, and toward testing on Windows and Linux.
 
-From anywhere, use [GitHub Sponsors](https://github.com/sponsors/izanmaizan), once or monthly. From Indonesia, use Saweria:
+<a href="https://github.com/sponsors/izanmaizan"><img src="docs/images/coffee.png" alt="The TRACK crab raising a coffee mug with the GitHub logo on it" width="260"></a>
+
+[Buy me a coffee on GitHub Sponsors](https://github.com/sponsors/izanmaizan), once or monthly, from anywhere. From Indonesia, use Saweria:
 
 <a href="https://saweria.co/izanmaizan"><img src="docs/images/saweria-qr.svg" alt="QR code that opens saweria.co/izanmaizan" width="180"></a>
 
