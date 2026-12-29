@@ -5,6 +5,7 @@ import crab from '../crab.png';
 import Apple from '../logos/apple.svg';
 import GitHub from '../logos/github.svg';
 import { releases, repo } from '../links';
+import trackpad from '../trackpad.png';
 
 const version = cargo.match(/^version = "(.+)"/m)?.[1];
 ---
@@ -16,7 +17,8 @@ const version = cargo.match(/^version = "(.+)"/m)?.[1];
   </div>
   <div class="logo">
     <Image class="crab" src={crab} alt="" width={210} loading="eager" />
-    <div class="frame">
+    <div class="laptop">
+      <Image src={trackpad} alt="" width={420} densities={[1, 2, 3]} loading="eager" />
       <div class="pad">
         <svg class="ink" viewBox="0 0 160 100" aria-hidden="true"></svg>
         <span class="finger" hidden></span>
@@ -32,7 +34,7 @@ const version = cargo.match(/^version = "(.+)"/m)?.[1];
     <p class="note">Version {version}, macOS 12 or newer. Free and open source.</p>
   </div>
   <div class="try">
-    <p>This logo is a trackpad. Draw on it and watch the headline.</p>
+    <p>This trackpad works. Draw on it and watch the headline.</p>
     <button type="button" class="text" hidden>Clear</button>
   </div>
 </track-pad>

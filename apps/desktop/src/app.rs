@@ -4,7 +4,9 @@ use std::{
     time::{Duration, Instant},
 };
 
-use crate::platform::{self, Capabilities, FrontApp, KeyFrame, Monitor, TouchFrame};
+use crate::platform::{
+    self, Capabilities, Dictation, FrontApp, KeyFrame, Monitor, Speech, TouchFrame,
+};
 use anyhow::{Context as _, Result};
 use egui_winit::winit::{
     application::ApplicationHandler,
@@ -26,6 +28,7 @@ use track_core::{
 
 use crate::{
     area,
+    bridge::{Action, Bridge, Drawing, Request, Target},
     files::{self, Files, Format},
     host::{Gpu, Host},
     settings::{Hotkeys, Settings, Theme},
@@ -42,6 +45,9 @@ pub enum AppEvent {
     Touch(TouchFrame),
     Key(KeyFrame),
     Exported(Result<PathBuf>),
+    Assistant(Request),
+    MayListen(bool),
+    Speech(Speech),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -122,6 +128,9 @@ pub struct App {
     save_at: Option<Instant>,
     saver: Option<JoinHandle<()>>,
     check_displays_at: Instant,
+    bridge: Option<Bridge>,
+    dictation: Option<Dictation>,
+    languages: Vec<(String, String)>,
 }
 
 impl App {
@@ -155,6 +164,9 @@ impl App {
             save_at: None,
             saver: None,
             check_displays_at: Instant::now(),
+            bridge: None,
+            dictation: None,
+            languages: platform::speech_languages(),
         })
     }
 
@@ -186,9 +198,120 @@ impl App {
             let _ = proxy.send_event(AppEvent::Key(key));
         });
 
+        self.sync_bridge();
         self.paint_canvas(event_loop);
         self.on_double_press(event_loop, DoublePress::Quick);
         Ok(())
+    }
+
+    fn sync_bridge(&mut self) {
+        if !self.settings.assistants {
+            self.bridge = None;
+        } else if self.bridge.is_none() {
+            match Bridge::open(self.files.assistant.clone(), self.proxy.clone()) {
+                Ok(bridge) => self.bridge = Some(bridge),
+                Err(error) => {
+                    self.settings.assistants = false;
+                    self.say(format!("AI assistants cannot connect: {error:#}"), None);
+                }
+            }
+        }
+    }
+
+    fn assist(
+        &mut self,
+        event_loop: &ActiveEventLoop,
+        action: Action,
+        on: Option<Target>,
+    ) -> Result<Drawing> {
+        if on == Some(Target::Screen) && self.mode == Mode::Off {
+            self.try_mode(event_loop, Mode::Interacting);
+        }
+        let canvas = on.map_or(self.mode == Mode::Off, |on| on == Target::Canvas);
+        let surface = if canvas {
+            self.canvas.as_mut().map(|c| &mut c.surface)
+        } else {
+            self.overlays.get_mut(self.active).map(|o| &mut o.surface)
+        };
+        let surface = surface.context("TRACK could not open that surface")?;
+        let (said, changed) = match action {
+            Action::Look => ("An AI assistant looked at the drawing".into(), false),
+            Action::Draw(items) => {
+                let count = items.len();
+                surface.insert(items);
+                let things = if count == 1 { "item" } else { "items" };
+                let place = if canvas { "canvas" } else { "screen" };
+                (format!("An AI assistant drew {count} {things} on the {place}"), true)
+            }
+            Action::Undo => {
+                surface.edit(Document::undo);
+                ("An AI assistant used undo".into(), true)
+            }
+            Action::Clear => {
+                surface.edit(Document::clear);
+                ("An AI assistant cleared the drawing. Undo brings it back".into(), true)
+            }
+        };
+        let drawing = Drawing {
+            surface: if canvas { "canvas" } else { "screen" },
+            visible: surface.visible().context("the surface has no size yet")?,
+            items: surface.doc.items().to_vec(),
+        };
+        if canvas && changed {
+            self.save_at = Some(Instant::now() + SAVE_DELAY);
+            if self.mode == Mode::Off && !self.canvas_open {
+                self.show_canvas();
+            }
+        }
+        self.say(said, None);
+        Ok(drawing)
+    }
+
+    fn start_dictation(&mut self) {
+        let proxy = self.proxy.clone();
+        let language = self.settings.voice_language.as_deref();
+        let started = Dictation::start(language, self.settings.voice_online, move |speech| {
+            let _ = proxy.send_event(AppEvent::Speech(speech));
+        });
+        match started {
+            Ok(dictation) => {
+                let settings = self.settings.clone();
+                self.edit(|s| {
+                    s.finish();
+                    s.commit_text(&settings);
+                });
+                self.dictation = Some(dictation);
+                self.say("Listening. Press M or Esc to finish.", None);
+            }
+            Err(error) => self.say(error, None),
+        }
+    }
+
+    fn stop_dictation(&mut self) {
+        if self.dictation.take().is_some() {
+            let settings = self.settings.clone();
+            self.edit(|s| s.commit_text(&settings));
+            self.message = None;
+            self.redraw_all();
+        }
+    }
+
+    fn on_speech(&mut self, speech: Speech) {
+        if self.dictation.is_none() {
+            return;
+        }
+        match speech {
+            Speech::Heard(text) => {
+                let settings = self.settings.clone();
+                self.edit(|s| s.dictate(&text, &settings));
+                self.redraw_all();
+            }
+            Speech::Finished => self.stop_dictation(),
+            Speech::Failed(error) => {
+                self.stop_dictation();
+                self.say(format!("Voice stopped: {error}"), None);
+            }
+        }
     }
 
     fn say(&mut self, text: impl Into<String>, file: Option<PathBuf>) {
@@ -282,6 +405,7 @@ impl App {
     }
 
     fn set_mode(&mut self, event_loop: &ActiveEventLoop, mode: Mode) -> Result<()> {
+        self.stop_dictation();
         let was = std::mem::replace(&mut self.mode, mode);
         for overlay in &mut self.overlays {
             overlay.surface.finish();
@@ -474,6 +598,8 @@ impl App {
             can_redo: surface.doc.can_redo(),
             zoom: surface.view.zoom,
             message: self.message.as_ref(),
+            languages: &self.languages,
+            listening: self.dictation.is_some(),
         };
         let settings = &mut self.settings;
         let before = settings.clone();
@@ -552,6 +678,8 @@ impl App {
             can_redo: doc.is_some_and(Document::can_redo),
             zoom: 1.0,
             message: self.message.as_ref(),
+            languages: &[],
+            listening: self.dictation.is_some(),
         };
         let settings = &mut self.settings;
         let before = settings.clone();
@@ -579,6 +707,9 @@ impl App {
     ) {
         if self.settings != before {
             self.save_at = Some(Instant::now() + SAVE_DELAY);
+        }
+        if self.settings.assistants != before.assistants {
+            self.sync_bridge();
         }
         if self.settings != before || !commands.is_empty() {
             self.redraw_all();
@@ -633,6 +764,19 @@ impl App {
                 self.try_mode(event_loop, Mode::ChoosingArea);
             }
             Command::RequestKeyAccess => platform::request_key_access(),
+            Command::ToggleVoice => {
+                if self.dictation.is_some() {
+                    self.stop_dictation();
+                } else if self.capabilities.speech {
+                    let proxy = self.proxy.clone();
+                    platform::ask_to_listen(move |allowed| {
+                        let _ = proxy.send_event(AppEvent::MayListen(allowed));
+                    });
+                } else {
+                    self.say("Voice needs the TRACK app on macOS.", None);
+                }
+            }
+            Command::Escape if self.dictation.is_some() => self.stop_dictation(),
             Command::Escape => {
                 let settings = self.settings.clone();
                 let typing = self.surface().is_some_and(|s| s.is_editing_text());
@@ -804,6 +948,15 @@ impl ApplicationHandler<AppEvent> for App {
                 let name = path.file_name().unwrap_or_default().to_string_lossy();
                 self.say(format!("Saved {name}"), Some(path.clone()));
             }
+            AppEvent::Assistant(Request { action, on, reply }) => {
+                let _ = reply.send(self.assist(event_loop, action, on));
+            }
+            AppEvent::MayListen(true) => self.start_dictation(),
+            AppEvent::MayListen(false) => self.say(
+                "Allow TRACK under Speech Recognition in System Settings, Privacy & Security.",
+                None,
+            ),
+            AppEvent::Speech(speech) => self.on_speech(speech),
             AppEvent::Exported(Err(error)) => self.say(format!("Export failed: {error:#}"), None),
             AppEvent::Hotkey(event) if event.state() == HotKeyState::Pressed => {
                 let Some(keys) = &self.shortcuts else { return };
@@ -930,6 +1083,8 @@ impl ApplicationHandler<AppEvent> for App {
 
     fn exiting(&mut self, _: &ActiveEventLoop) {
         platform::freeze_cursor(false);
+        self.bridge = None;
+        self.dictation = None;
         let settings = self.settings.clone();
         if let Some(canvas) = &mut self.canvas {
             canvas.surface.finish();

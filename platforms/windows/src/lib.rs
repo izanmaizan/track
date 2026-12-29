@@ -50,3 +50,23 @@ pub fn watch_touches(_on_frame: impl Fn(TouchFrame) + 'static) -> Option<Monitor
 pub fn reveal_in_file_manager(path: &Path) -> std::io::Result<()> {
     Command::new("explorer").raw_arg(format!("/select,\"{}\"", path.display())).spawn().map(|_| ())
 }
+
+pub fn speech_languages() -> Vec<(String, String)> {
+    Vec::new()
+}
+
+pub fn ask_to_listen(on_answer: impl Fn(bool) + Send + 'static) {
+    on_answer(false);
+}
+
+pub struct Dictation(());
+
+impl Dictation {
+    pub fn start(
+        _language: Option<&str>,
+        _online: bool,
+        _on_speech: impl Fn(Speech) + Send + 'static,
+    ) -> Result<Self, String> {
+        Err("Voice is not available on this system yet.".into())
+    }
+}

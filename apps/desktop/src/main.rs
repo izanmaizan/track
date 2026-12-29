@@ -2,8 +2,10 @@
 
 mod app;
 mod area;
+mod bridge;
 mod files;
 mod host;
+mod mcp;
 mod settings;
 mod surface;
 mod ui;
@@ -18,6 +20,9 @@ use track_macos as platform;
 use track_windows as platform;
 
 fn main() -> anyhow::Result<()> {
+    if std::env::args().nth(1).as_deref() == Some("mcp") {
+        return mcp::serve(&files::Files::new()?.assistant);
+    }
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()

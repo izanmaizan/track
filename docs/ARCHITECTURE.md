@@ -22,6 +22,13 @@ Every adapter re-exports `track-platform` and offers the same functions. `main.r
 
 Opaque ink uses lyon. See-through ink is unioned with `i_triangle` so it does not darken where it overlaps itself.
 
+## Flow of an assistant's drawing
+
+1. The AI app starts `track mcp`, a second process that speaks MCP on stdin and stdout (`mcp.rs`).
+2. That process reads the port and token from `assistant.json` and passes the call to the running app over 127.0.0.1 (`bridge.rs`).
+3. The bridge thread checks the token and the input, then sends the request to the event loop and waits.
+4. `App::assist` picks the surface, changes the `Document` and answers with the items, which `get_drawing` also renders as PNG.
+
 ## Windows
 
 Each window is a `Host`: its own egui context and surface on one shared GPU device. The canvas window, one overlay per display and the toolbar all use it. `App` moves between three modes: `Off`, `Drawing` (overlays take the pointer) and `Interacting` (overlays let clicks through). The toolbar is a separate window so it stays usable in every mode.
@@ -44,6 +51,17 @@ Source files carry no comments. Reasons that the code cannot show are listed her
 - The last samples of a stroke arrive after the click pressure has returned to zero, so the previous pressure is kept.
 - Changing settings saves after a delay, and saves run one after another so they land in order.
 
+### AI assistants and voice
+
+- `mcp` is written by hand. The server has four tools and no streaming, so an SDK with an async runtime would be larger than the code it replaces. It answers both the current protocol, which has no handshake, and older versions, which start with `initialize`.
+- `main` handles `track mcp` before logging starts, because stdout belongs to the protocol.
+- `Bridge` uses a token as well as the loopback address. Any program or web page on the computer can reach a local port, but only the user's own programs can read the file.
+- `assist` uses the click-through mode for the screen, so an assistant never takes the pointer or the focus.
+- `picture` puts the ink on grey. Black and white ink would vanish on a paper of the same color.
+- `insert` leaves a stroke in progress alone, and adds everything as one undo step.
+- `Transcript` keeps finished sentences, because the recognizer starts over after a pause.
+- `Dictation` refuses to use Apple's servers unless the setting allows it, instead of falling back silently.
+
 ### Drawing engine
 
 - `Document` history stores lists of items shared through `Arc`. A snapshot costs one pointer per item, and every kind of edit undoes the same way.
@@ -59,6 +77,7 @@ Source files carry no comments. Reasons that the code cannot show are listed her
 - `view`: the handle borrows a live window, so its pointer is a valid `NSView`. All callers run on the main thread, where winit runs its event loop.
 - `watch_keys` and `watch_touches`: AppKit passes an event that is valid for the duration of the call. The touch handler returns the event it was given, as AppKit requires.
 - `Monitor::drop`: the token came from AppKit and is removed exactly once.
+- `speech`: the calls have no safety conditions beyond valid arguments. Pointers passed to the two blocks are valid for the duration of the call and are not kept, and the recognizer may pass null, which `as_ref` covers. `Dictation::drop` stops the engine before it removes the tap.
 
 ### macOS behavior
 

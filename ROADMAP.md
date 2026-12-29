@@ -28,6 +28,15 @@ There are no dates, because this is volunteer work. Order shows priority. Pick a
 - Fading ink for presentations.
 - Custom palettes.
 
+## 5. AI and voice
+
+- Talk to an assistant from inside TRACK, so "draw the login flow" needs no second app.
+- Turn a rough sketch into clean shapes, or into Mermaid text.
+- Recognize handwriting on the device, so a canvas can be searched.
+- Work with local models.
+- A set of drawing tasks with scores, to notice when a change makes assistants draw worse.
+- Voice on Windows and Linux.
+
 ## Later: a virtual pen
 
 Other apps accept pen input only from a device driver. macOS needs a HIDDriverKit extension with an entitlement from Apple, Windows needs a signed driver, and Linux can do it with `uinput`. Linux is the likely first step.

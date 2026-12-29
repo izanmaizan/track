@@ -42,6 +42,8 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>NSHumanReadableCopyright</key><string>Copyright © 2026 izanmaizan. MIT License.</string>
 <key>LSMinimumSystemVersion</key><string>12.0</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>TRACK listens only while you dictate, and writes what you say on the drawing.</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>TRACK turns your speech into text on the drawing. It happens on this Mac unless you allow Apple's servers in Settings.</string>
 </dict></plist>
 PLIST
 codesign --force --sign - "$app"

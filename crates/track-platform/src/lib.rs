@@ -7,12 +7,20 @@ pub struct Capabilities {
     pub click_through: bool,
     pub keys_in_other_apps: bool,
     pub virtual_pen: bool,
+    pub speech: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TouchFrame {
     pub contacts: usize,
     pub pos: Option<(f32, f32)>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Speech {
+    Heard(String),
+    Finished,
+    Failed(String),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

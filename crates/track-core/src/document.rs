@@ -59,8 +59,12 @@ impl Document {
     }
 
     pub fn add(&mut self, item: Item) {
+        self.add_all([item]);
+    }
+
+    pub fn add_all(&mut self, items: impl IntoIterator<Item = Item>) {
         self.begin();
-        self.items.push(Arc::new(item));
+        self.items.extend(items.into_iter().map(Arc::new));
         self.commit();
     }
 
@@ -144,6 +148,9 @@ mod tests {
         assert!(doc.is_empty());
         doc.undo();
         assert_eq!(doc.items().len(), 2);
+        doc.add_all([line(70.0), line(80.0)]);
+        doc.undo();
+        assert_eq!(doc.items().len(), 2, "items added together are undone together");
         doc.clear();
         doc.undo();
         doc.undo();

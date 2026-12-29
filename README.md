@@ -25,7 +25,9 @@ Press <kbd>Option</kbd>+<kbd>Tab</kbd> and the whole trackpad becomes a drawing 
 
 You do not need a stylus, an S Pen or a drawing tablet. Your finger on the trackpad is enough.
 
-TRACK is written in Rust and draws with the GPU. It has no account, sends nothing over the network and does not record your screen.
+You can also dictate text, or let an AI assistant draw for you through [MCP](#ai-assistants-and-voice).
+
+TRACK is written in Rust and draws with the GPU. It has no account and does not record your screen. Nothing leaves your computer unless you turn on AI assistants or online speech recognition.
 
 > [!NOTE]
 > TRACK is young. macOS on Apple Silicon is the platform we use and test. Windows and Linux builds are previews that need testers, and the Android app has not been started. [Platform support](docs/PLATFORM_SUPPORT.md) lists what has been checked and how.
@@ -45,6 +47,29 @@ A mouse moves a cursor from where it was. TRACK works like a pen tablet: the top
 - Includes pen, highlighter, eraser, line, arrow, rectangle, ellipse, text and selection, with undo for all of them.
 - Reads click pressure on Force Touch trackpads, so the pen gets wider as you press harder.
 - Exports transparent PNG and SVG, and PDF from the canvas.
+
+## AI assistants and voice
+
+New since 0.1.0. Until the next release, [build from source](#build-from-source) to use them.
+
+**Let an assistant draw.** TRACK is an [MCP](https://modelcontextprotocol.io) server. Open Settings, turn on "Let AI assistants draw", and copy the command or the settings for your AI app. For Claude Code it looks like this:
+
+```sh
+claude mcp add --scope user track -- /Applications/TRACK.app/Contents/MacOS/track mcp
+```
+
+Keep TRACK open and ask for something like "draw the login flow on my TRACK canvas".
+
+| Tool | What it does |
+| --- | --- |
+| `get_drawing` | Returns the ink as data and as a picture. Your screen is never in it |
+| `draw` | Adds pen strokes, highlights, lines, arrows, rectangles, ellipses and text |
+| `undo` | Takes back the last change |
+| `clear` | Removes everything. Undo brings it back |
+
+TRACK shows a message each time an assistant does something. It is off by default.
+
+**Write by voice, on macOS.** Press <kbd>M</kbd> while drawing or on the canvas, and talk. This needs the app built with `platforms/macos/bundle.sh`, because macOS gives the microphone only to apps that say why they want it. macOS recognizes some languages without a connection. For the others, Indonesian among them, allow Apple's servers in Settings.
 
 ## Install
 
@@ -104,6 +129,7 @@ These work from any app on macOS. Change them in Settings.
 | Choose the area on screen, then Start | <kbd>Space</kbd> twice, hold the second press |
 | Stop | <kbd>Esc</kbd> |
 | Tools: select, pen, highlighter, eraser, line, arrow, rectangle, ellipse, text | <kbd>V</kbd> <kbd>P</kbd> <kbd>H</kbd> <kbd>E</kbd> <kbd>L</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>O</kbd> <kbd>T</kbd> |
+| Write by voice, on macOS | <kbd>M</kbd> |
 | Colors | <kbd>1</kbd> to <kbd>6</kbd> |
 | Undo, redo | <kbd>Cmd</kbd>+<kbd>Z</kbd>, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> |
 | Clear everything | <kbd>Cmd</kbd>+<kbd>Backspace</kbd> |

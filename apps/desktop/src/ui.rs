@@ -49,6 +49,7 @@ pub enum Command {
     RequestKeyAccess,
     ChooseArea,
     Reveal(PathBuf),
+    ToggleVoice,
 }
 
 pub struct Status<'a> {
@@ -58,6 +59,8 @@ pub struct Status<'a> {
     pub can_redo: bool,
     pub zoom: f32,
     pub message: Option<&'a (String, Option<PathBuf>)>,
+    pub languages: &'a [(String, String)],
+    pub listening: bool,
 }
 
 pub fn install_style(ctx: &egui::Context) {
@@ -124,6 +127,9 @@ pub fn shortcuts(ctx: &egui::Context, settings: &mut Settings, commands: &mut Ve
             || i.consume_key(Modifiers::NONE, Key::Delete)
         {
             commands.push(Command::DeleteSelected);
+        }
+        if i.consume_key(Modifiers::NONE, Key::M) {
+            commands.push(Command::ToggleVoice);
         }
         if i.consume_key(Modifiers::NONE, Key::F) {
             settings.finger_drawing = !settings.finger_drawing;
@@ -213,6 +219,14 @@ fn history_buttons(ui: &mut Ui, status: &Status, commands: &mut Vec<Command>) {
     }
 }
 
+fn voice_button(ui: &mut Ui, status: &Status, commands: &mut Vec<Command>) {
+    if status.capabilities.speech
+        && icon_button(ui, icon::MICROPHONE, "Write by voice (M)", status.listening).clicked()
+    {
+        commands.push(Command::ToggleVoice);
+    }
+}
+
 fn message(ui: &mut Ui, status: &Status, commands: &mut Vec<Command>) {
     let Some((text, file)) = status.message else { return };
     ui.label(text);
@@ -285,6 +299,7 @@ pub fn canvas_panels(
     egui::Panel::left("tools").frame(frame).resizable(false).exact_size(52.0).show(ui, |ui| {
         ui.vertical_centered(|ui| {
             tool_buttons(ui, settings);
+            voice_button(ui, status, commands);
             ui.separator();
             history_buttons(ui, status, commands);
         });
@@ -380,6 +395,44 @@ fn settings_panel(
         commands.push(Command::ApplyHotkeys);
     }
 
+    if can.speech {
+        heading(ui, "Voice");
+        let chosen = settings.voice_language.as_ref();
+        let name = status.languages.iter().find(|(id, _)| Some(id) == chosen);
+        let shown = name.map_or("System language", |(_, name)| name);
+        egui::ComboBox::from_id_salt("voice").selected_text(shown).show_ui(ui, |ui| {
+            ui.selectable_value(&mut settings.voice_language, None, "System language");
+            for (id, name) in status.languages {
+                ui.selectable_value(&mut settings.voice_language, Some(id.clone()), name);
+            }
+        });
+        ui.checkbox(&mut settings.voice_online, "Allow Apple's servers");
+        ui.small(
+            "Speech is recognized on this Mac when it knows the language. For other languages \
+             macOS sends the sound to Apple, only while you dictate and only if you allow it.",
+        );
+    }
+
+    heading(ui, "AI assistants");
+    ui.checkbox(&mut settings.assistants, "Let AI assistants draw");
+    ui.small(
+        "Apps on this computer that speak MCP can add, read, undo and clear your drawing. They \
+         never see your screen through TRACK. What they read goes to the AI you use with them.",
+    );
+    if settings.assistants
+        && let Ok(program) = std::env::current_exe()
+    {
+        let program = program.to_string_lossy();
+        if ui.button("Copy command for Claude Code").clicked() {
+            ui.ctx().copy_text(format!("claude mcp add --scope user track -- \"{program}\" mcp"));
+        }
+        if ui.button("Copy settings for other apps").clicked() {
+            let server = serde_json::json!({ "command": program, "args": ["mcp"] });
+            let config = serde_json::json!({ "mcpServers": { "track": server } });
+            ui.ctx().copy_text(format!("{config:#}"));
+        }
+    }
+
     heading(ui, "This Mac");
     egui::Grid::new("capabilities").num_columns(2).show(ui, |ui| {
         for (name, available) in [
@@ -388,6 +441,7 @@ fn settings_panel(
             ("Finger positions", can.touch_positions),
             ("Space from other apps", can.keys_in_other_apps),
             ("Click-through overlay", can.click_through),
+            ("Voice", can.speech),
             ("Pen input to other apps", can.virtual_pen),
         ] {
             ui.label(name);
@@ -461,6 +515,7 @@ pub fn toolbar(
             ui.separator();
             ui.add_enabled_ui(drawing, |ui| {
                 tool_buttons(ui, settings);
+                voice_button(ui, status, commands);
                 ui.separator();
                 swatches(ui, settings);
                 size_slider(ui, settings);
@@ -488,7 +543,8 @@ pub fn finger_area(ui: &Ui, area: egui::Rect, settings: &Settings, keys: bool) {
     if !keys {
         return;
     }
-    let text = "Esc stop    P pen    H highlighter    E eraser    1-6 colors    Cmd+Z undo";
+    let text =
+        "Esc stop    P pen    H highlighter    E eraser    M voice    1-6 colors    Cmd+Z undo";
     let text = ui.painter().layout_no_wrap(text.into(), FontId::proportional(14.0), Color32::WHITE);
     let chip = egui::Rect::from_center_size(
         area.center_bottom() - vec2(0.0, 24.0),

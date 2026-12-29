@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- AI assistants can read and add to the drawing through MCP, with `track mcp`. Off by default.
+- Writing by voice on macOS, with M.
+
 ## [0.1.0] - 2026-12-29
 
 First public release. macOS is the tested platform. The Windows and Linux builds compile and pass the unit tests, but nobody has used them yet.

@@ -25,6 +25,7 @@ The app is signed ad hoc. macOS treats every rebuild as a new app, so Input Moni
 | Click pressure | `NSEvent.pressure` |
 | Trackpad size and Force Touch | IORegistry |
 | Overlay above full-screen apps | Window level and collection behavior, as an accessory app |
+| Voice | `SFSpeechRecognizer` and `AVAudioEngine`, only in the built app |
 | Space from other apps | Global event monitor, with Input Monitoring |
 
 Open work: [macOS issues](https://github.com/izanmaizan/track/issues?q=is%3Aissue+is%3Aopen+label%3Amacos).

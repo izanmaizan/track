@@ -49,11 +49,44 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
 
   <Tour />
 
+  <section id="ai" class="voice">
+    <div class="wrap">
+      <h2>Say it, and TRACK writes it</h2>
+      <p class="lead">Press <kbd>M</kbd> and talk. Your words appear next to your drawing, on the open screen or on the canvas.</p>
+      <p class="note">Voice works on macOS. If your Mac knows the language, the sound stays on it. For other languages, such as Indonesian, macOS asks Apple's servers, and only after you allow that in Settings.</p>
+    </div>
+    <video src="/voice.mp4" poster="/voice.jpg" width="1280" height="320" aria-hidden="true" tabindex="-1" muted loop playsinline disablepictureinpicture preload="none" data-background></video>
+  </section>
+
+  <section class="assistants wrap">
+    <h2>Your AI assistant can draw here too</h2>
+    <video src="/assistant.mp4" poster="/assistant.jpg" width="1280" height="420" aria-label="Illustration: the TRACK crab speaks, and its voice becomes a line that turns into a flow chart on a laptop" muted loop playsinline disablepictureinpicture preload="none" data-background></video>
+    <div class="connect">
+      <div>
+        <p class="lead">
+          Describe a diagram, and the assistant draws it on your canvas or over your screen. TRACK
+          speaks <a href="https://modelcontextprotocol.io">MCP</a>, the open protocol AI apps use to reach other programs.
+        </p>
+        <p class="note">
+          It is off until you turn it on. The assistant can see the ink in TRACK, never your screen, and one undo removes what it drew.
+        </p>
+      </div>
+      <div>
+        <p>Turn on <strong>Let AI assistants draw</strong> in Settings, then connect your assistant. For Claude Code:</p>
+        <copy-code>
+          <pre><code>claude mcp add --scope user track -- /Applications/TRACK.app/Contents/MacOS/track mcp</code></pre>
+          <button type="button" class="text">Copy</button>
+        </copy-code>
+        <p class="note">Voice and AI are new and come with the next release. To try them today, <a href={`${repo}#build-from-source`}>build TRACK from source</a>.</p>
+      </div>
+    </div>
+  </section>
+
   <section id="platforms" class="platforms wrap">
     <h2>Your trackpad is the pen</h2>
     <p class="lead">Whatever its size, the whole surface covers the whole drawing area. On a tablet, the screen itself is the pen.</p>
     <figure>
-      <video src="/pads.mp4" poster="/pads.jpg" width="1280" height="570" aria-label="Illustration: three laptops and a tablet, each with a finger drawing. The line on each trackpad appears larger on the screen above it" muted playsinline controls preload="none" data-play-once></video>
+      <video src="/pads.mp4" poster="/pads.jpg" width="1280" height="570" aria-label="Illustration: three laptops and a tablet, each with a finger drawing. The line on each trackpad appears larger on the screen above it" muted loop playsinline disablepictureinpicture preload="none" data-background></video>
       <figcaption>An illustration of where TRACK is going, not a recording. Today, finger drawing works on macOS.</figcaption>
     </figure>
     <div class="scroll" tabindex="0" role="region" aria-label="Platform support">
@@ -102,9 +135,15 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
       <details>
         <summary>Does TRACK record my screen or my keys?</summary>
         <p>
-          No. It draws above your windows without capturing them, and it opens no network connections. One optional
-          shortcut, pressing Space twice, needs Input Monitoring on macOS. TRACK checks whether a key is Space and
-          stores nothing.
+          No. It draws above your windows without capturing them. One optional shortcut, pressing Space twice, needs
+          Input Monitoring on macOS. TRACK checks whether a key is Space and stores nothing.
+        </p>
+      </details>
+      <details>
+        <summary>Does anything leave my computer?</summary>
+        <p>
+          Not unless you turn it on. If you let an AI assistant draw, the drawing it reads goes to the service behind
+          that assistant. If you allow Apple's servers for voice, macOS sends them the sound while you dictate.
         </p>
       </details>
       <details>
@@ -191,16 +230,14 @@ cargo run --release</code></pre>
   }
   customElements.define('copy-code', CopyCode);
 
-  const video = document.querySelector<HTMLVideoElement>('[data-play-once]')!;
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const seen = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        seen.disconnect();
-        video.play().catch(() => {});
-      },
-      { threshold: 0.6 },
-    );
-    seen.observe(video);
+    const seen = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const video = target as HTMLVideoElement;
+        if (isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      }
+    });
+    document.querySelectorAll('[data-background]').forEach((video) => seen.observe(video));
   }
 </script>

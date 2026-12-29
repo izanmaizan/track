@@ -25,6 +25,8 @@
 | Space twice from another app | Not tested |
 | Click pressure, pinch and two-finger pan | Not tested with a hand on the trackpad |
 | Two displays with different scales | Overlay size and position checked |
+| AI assistant drawing on the screen and the canvas | Driven through MCP, seen on screen |
+| Voice | Text handling has unit tests. Not tested with a person speaking |
 | Plugging and unplugging a display while drawing | Not tested |
 
 ## Virtual pen

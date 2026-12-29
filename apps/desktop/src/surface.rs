@@ -33,6 +33,8 @@ struct CachedMesh {
     mesh: Mesh,
 }
 
+const TEXT_COLUMN: f32 = 600.0;
+
 fn point(p: Pos2) -> Point {
     Point::new(p.x, p.y)
 }
@@ -175,6 +177,36 @@ impl Surface {
             let kind = Kind::Text { pos, text, size };
             self.doc.add(Item { kind, color: settings.brush().rgba(), width: 1.0 });
             self.dirty = true;
+        }
+    }
+
+    pub fn insert(&mut self, items: Vec<Item>) {
+        if matches!(self.gesture, Some(Gesture::Erase { .. } | Gesture::Move { .. })) {
+            self.finish();
+        }
+        self.doc.add_all(items);
+        self.dirty = true;
+    }
+
+    pub fn visible(&self) -> Option<Bounds> {
+        let rect = self.rect?;
+        Some(Bounds {
+            min: self.view.to_world(point(rect.min)),
+            max: self.view.to_world(point(rect.max)),
+        })
+    }
+
+    pub fn dictate(&mut self, text: &str, settings: &Settings) {
+        let text = wrap(text, (TEXT_COLUMN * 2.0 / settings.text_size).max(8.0) as usize);
+        if let Some((_, editing)) = &mut self.editing {
+            *editing = text;
+        } else if let Some(area) = self.visible() {
+            let size = settings.text_size / self.view.zoom;
+            let mut at = area.min.lerp(area.max, 0.15);
+            while self.doc.hit(at, size).is_some() && at.y + size * 2.0 < area.max.y {
+                at.y += size;
+            }
+            self.editing = Some((at, text));
         }
     }
 
@@ -348,7 +380,7 @@ impl Surface {
                     .frame(egui::Frame::NONE)
                     .margin(egui::Margin::ZERO)
                     .desired_rows(1)
-                    .desired_width(600.0)
+                    .desired_width(TEXT_COLUMN)
                     .hint_text("Type, then click elsewhere");
                 ui.add(edit).request_focus();
             },
@@ -370,6 +402,24 @@ impl Surface {
         };
         ui.ctx().set_cursor_icon(icon);
     }
+}
+
+fn wrap(text: &str, columns: usize) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut column = 0;
+    for word in text.split_whitespace() {
+        let length = word.chars().count();
+        if column > 0 && column + 1 + length > columns {
+            out.push('\n');
+            column = 0;
+        } else if column > 0 {
+            out.push(' ');
+            column += 1;
+        }
+        out.push_str(word);
+        column += length;
+    }
+    out
 }
 
 fn stroke_width(sample: &PointerSample, settings: &Settings) -> f32 {
@@ -457,6 +507,40 @@ mod tests {
         drag(&mut surface, &settings, &[(5.0, 5.0)], PointerPhase::Ended);
         assert!(surface.doc.is_empty());
         assert!(!surface.doc.can_undo());
+    }
+
+    #[test]
+    fn dictated_text_is_wrapped_and_avoids_earlier_text() {
+        let settings = Settings::default();
+        let rect = Some(Rect::from_min_size(Pos2::ZERO, vec2(1000.0, 800.0)));
+        let mut surface = Surface { rect, ..Surface::default() };
+        for _ in 0..2 {
+            surface.dictate("hello", &settings);
+            surface.dictate(&"hello there ".repeat(8), &settings);
+            surface.commit_text(&settings);
+        }
+        let [first, second] = surface.doc.items() else { panic!("two texts expected") };
+        let Kind::Text { text, .. } = &first.kind else { panic!("text expected") };
+        assert_eq!(text.lines().count(), 2);
+        assert!(!first.bounds().intersects(second.bounds()));
+    }
+
+    #[test]
+    fn inserted_items_do_not_interrupt_a_stroke() {
+        let settings = Settings::default();
+        let mut surface = Surface::default();
+        let sample = |x, phase| PointerSample {
+            pos: Point::new(x, 0.0),
+            pressure: None,
+            phase,
+            source: InputSource::Pointer,
+        };
+        surface.sample(sample(0.0, PointerPhase::Started), &settings);
+        let kind = Kind::Text { pos: Point::default(), text: "AI".into(), size: 20.0 };
+        surface.insert(vec![Item { kind, color: [0, 0, 0, 255], width: 1.0 }]);
+        surface.sample(sample(90.0, PointerPhase::Ended), &settings);
+        assert_eq!(surface.doc.items().len(), 2);
+        assert!(matches!(surface.doc.items()[1].kind, Kind::Freehand(_)));
     }
 
     #[test]

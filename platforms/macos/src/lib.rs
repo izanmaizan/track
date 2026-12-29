@@ -1,5 +1,7 @@
 #![cfg(target_os = "macos")]
 
+mod speech;
+
 use std::{path::Path, process::Command, ptr::NonNull};
 
 use block2::RcBlock;
@@ -16,6 +18,7 @@ use objc2_core_graphics::{
 };
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
+pub use speech::{Dictation, ask_to_listen, speech_languages};
 pub use track_platform::*;
 
 pub fn capabilities() -> Capabilities {
@@ -33,6 +36,7 @@ pub fn capabilities() -> Capabilities {
         touch_positions: trackpad,
         click_through: true,
         virtual_pen: false,
+        speech: speech::available(),
     }
 }
 
