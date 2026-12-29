@@ -1,0 +1,139 @@
+---
+const tools = [
+  { id: 'pen', name: 'Pen', key: 'P', icon: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4' },
+  { id: 'highlighter', name: 'Highlighter', key: 'H', icon: 'M9 15l-3 5h6l1-2M8 12l5 5 8-10-3-3z' },
+  { id: 'arrow', name: 'Arrow', key: 'A', icon: 'M5 19L19 5M10 5h9v9' },
+  { id: 'ellipse', name: 'Ellipse', key: 'O', icon: 'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16' },
+];
+const colors = [
+  { name: 'Vermilion', value: '#d9502f' },
+  { name: 'Yellow', value: '#facc15' },
+  { name: 'Green', value: '#48a060' },
+  { name: 'Blue', value: '#3b6edc' },
+];
+---
+
+<page-ink>
+  <svg class="sheet" aria-hidden="true"></svg>
+  <div class="toolbar" role="toolbar" aria-label="Drawing tools" hidden>
+    {tools.map((tool, i) => (
+      <button type="button" data-tool={tool.id} data-key={tool.key} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={tool.name} title={`${tool.name}, ${tool.key}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={tool.icon} /></svg>
+      </button>
+    ))}
+    <i></i>
+    {colors.map((color, i) => (
+      <button type="button" class="color" data-color={color.value} data-key={i + 1} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={color.name} title={`${color.name}, ${i + 1}`} style={`--c:${color.value}`}></button>
+    ))}
+    <i></i>
+    <button type="button" data-do="undo" aria-label="Undo" title="Undo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H9" /></svg>
+    </button>
+    <button type="button" data-do="stop" class="esc" aria-label="Stop drawing">Esc</button>
+  </div>
+</page-ink>
+
+<script>
+  import { penPath, svg, type Point } from '../ink';
+
+  class PageInk extends HTMLElement {
+    connectedCallback() {
+      const sheet = this.querySelector<SVGSVGElement>('.sheet')!;
+      const bar = this.querySelector<HTMLElement>('.toolbar')!;
+      let tool = 'pen';
+      let color = '#d9502f';
+      let points: Point[] = [];
+      let shape: SVGPathElement | null = null;
+      let opener: HTMLElement | null = null;
+
+      const active = () => this.classList.contains('on');
+      const toggle = (on: boolean) => {
+        if (on === active()) return;
+        this.classList.toggle('on', on);
+        bar.hidden = !on;
+        if (on) {
+          opener = document.activeElement as HTMLElement;
+          bar.querySelector<HTMLElement>('[aria-pressed=true]')!.focus({ preventScroll: true });
+        } else {
+          shape = null;
+          opener?.focus({ preventScroll: true });
+        }
+      };
+      const pick = (button: HTMLElement) => {
+        const kind = button.dataset.tool ? 'tool' : 'color';
+        if (kind === 'tool') tool = button.dataset.tool!;
+        else color = button.dataset.color!;
+        bar.querySelectorAll(`[data-${kind}]`).forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      };
+      const undo = () => sheet.lastElementChild?.remove();
+      const at = (event: PointerEvent): Point => [event.pageX, event.pageY, event.pressure];
+
+      const draw = (pressure: boolean) => {
+        const [ax, ay] = points[0];
+        const [bx, by] = points[points.length - 1];
+        let d = '';
+        if (tool === 'pen') d = penPath(points, 9, pressure);
+        else if (tool === 'highlighter') d = `M${points.map(([x, y]) => `${x} ${y}`).join('L')}`;
+        else if (tool === 'arrow') {
+          const angle = Math.atan2(by - ay, bx - ax);
+          const head = Math.min(22, Math.hypot(bx - ax, by - ay) / 2);
+          const wing = (turn: number) => `${bx - Math.cos(angle + turn) * head} ${by - Math.sin(angle + turn) * head}`;
+          d = `M${ax} ${ay}L${bx} ${by}M${wing(0.5)}L${bx} ${by}L${wing(-0.5)}`;
+        } else {
+          const rx = Math.abs(bx - ax) / 2;
+          const ry = Math.abs(by - ay) / 2;
+          d = `M${Math.min(ax, bx)} ${(ay + by) / 2}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0`;
+        }
+        shape!.setAttribute('d', d);
+      };
+
+      sheet.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || shape) return;
+        event.preventDefault();
+        sheet.setPointerCapture(event.pointerId);
+        shape = sheet.appendChild(svg('path'));
+        shape.setAttribute('class', tool);
+        shape.style.setProperty('--c', color);
+        points = [at(event)];
+        draw(false);
+      });
+      sheet.addEventListener('pointermove', (event) => {
+        if (!shape || !sheet.hasPointerCapture(event.pointerId)) return;
+        const moves = event.getCoalescedEvents?.() ?? [];
+        points.push(...(moves.length ? moves : [event]).map(at));
+        draw(event.pointerType === 'pen');
+      });
+      const end = () => (shape = null);
+      sheet.addEventListener('pointerup', end);
+      sheet.addEventListener('pointercancel', end);
+
+      bar.addEventListener('click', (event) => {
+        const button = (event.target as Element).closest<HTMLElement>('button');
+        if (!button) return;
+        if (button.dataset.do === 'undo') undo();
+        else if (button.dataset.do === 'stop') toggle(false);
+        else pick(button);
+      });
+      document.querySelectorAll('[data-draw-page]').forEach((b) => b.addEventListener('click', () => toggle(true)));
+
+      const safari = /^((?!chrome|chromium|android).)*safari/i.test(navigator.userAgent);
+      const shortcut = /Mac/.test(navigator.platform) && !safari;
+      if (shortcut) document.documentElement.classList.add('has-shortcut');
+      addEventListener('keydown', (event) => {
+        if (shortcut && event.altKey && event.code === 'Tab') {
+          event.preventDefault();
+          toggle(!active());
+        } else if (!active()) return;
+        else if (event.key === 'Escape') toggle(false);
+        else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
+          event.preventDefault();
+          undo();
+        } else if (!event.metaKey && !event.ctrlKey && !event.altKey) {
+          const button = bar.querySelector<HTMLElement>(`[data-key="${CSS.escape(event.key.toUpperCase())}"]`);
+          if (button) pick(button);
+        }
+      });
+    }
+  }
+  customElements.define('page-ink', PageInk);
+</script>

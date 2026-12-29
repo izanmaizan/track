@@ -1,7 +1,5 @@
 ---
-import '@fontsource/ubuntu/latin-400.css';
-import '@fontsource/ubuntu/latin-500.css';
-import '@fontsource/ubuntu/latin-700.css';
+import '@fontsource-variable/schibsted-grotesk';
 import '../styles/global.css';
 import { Image } from 'astro:assets';
 import icon from '../icon.png';
@@ -24,7 +22,7 @@ const social = new URL('/social.png', Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="izanmaizan" />
-    <meta name="theme-color" content="#f7f4ef" />
+    <meta name="theme-color" content="#fcfcfb" />
     <link rel="canonical" href={url} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -41,12 +39,11 @@ const social = new URL('/social.png', Astro.site);
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site wrap">
-      <a class="brand" href="/"><Image src={icon} alt="" width={40} height={40} />TRACK</a>
+      <a class="brand" href="/"><Image src={icon} alt="" width={32} height={32} />TRACK</a>
       <nav aria-label="Main">
-        <a href="/#features">Features</a>
-        <a href="/#questions">Questions</a>
-        <a href="/changelog">Changelog</a>
+        <a href="/#platforms">Platforms</a>
         <a href="/#contribute">Contribute</a>
+        <a href="/changelog">Changelog</a>
         <a href={repo}>GitHub</a>
       </nav>
     </header>

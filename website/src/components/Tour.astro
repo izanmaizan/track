@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets';
+import canvas from '../../../docs/images/canvas.png';
+
+const stops = [
+  { name: 'Draw over any app', text: 'On every display. Another mode lets your clicks through to the app underneath.', at: [105, 79, 112, 34] },
+  { name: 'Press harder, draw wider', text: 'Click and drag on a Force Touch trackpad and the pen follows the pressure.', at: [390, 672, 330, 190] },
+  { name: 'Never run out of paper', text: 'The canvas has no edges. Zoom, pan, pick dots, a grid or lines. It saves by itself.', at: [1489, 79, 62, 36] },
+  { name: 'Take it with you', text: 'Export PNG or SVG with a transparent background, or PDF from the canvas.', at: [258, 79, 76, 34] },
+];
+---
+
+<canvas-tour class="tour wrap">
+  <h2>There is a whole canvas behind it</h2>
+  <div class="shot">
+    <Image src={canvas} alt="The TRACK canvas with pen strokes, a highlighter, shapes, an arrow and text" widths={[640, 1100, 1600]} sizes="(min-width: 1180px) 1120px, 94vw" />
+    <svg viewBox={`0 0 ${canvas.width} ${canvas.height}`} aria-hidden="true"><path></path></svg>
+  </div>
+  <ul>
+    {stops.map((stop) => (
+      <li>
+        <button type="button" data-at={stop.at.join(' ')} aria-pressed="false">{stop.name}</button>
+        <p>{stop.text}</p>
+      </li>
+    ))}
+  </ul>
+</canvas-tour>
+
+<script>
+  import { loop, penPath, play } from '../ink';
+
+  class CanvasTour extends HTMLElement {
+    connectedCallback() {
+      const path = this.querySelector('path')!;
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>('button')];
+      let stop = () => {};
+      const show = (button: HTMLButtonElement) => {
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        const [x, y, rx, ry] = button.dataset.at!.split(' ').map(Number);
+        stop();
+        stop = play(loop(x, y, rx, ry), 650, (part) => path.setAttribute('d', penPath(part, 11)));
+      };
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => show(button));
+        button.parentElement!.addEventListener('pointerenter', (event) => {
+          if (event.pointerType === 'mouse') show(button);
+        });
+      });
+      new IntersectionObserver((entries, observer) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        if (!buttons.some((b) => b.getAttribute('aria-pressed') === 'true')) show(buttons[0]);
+      }, { threshold: 0.5 }).observe(this.querySelector('.shot')!);
+    }
+  }
+  customElements.define('canvas-tour', CanvasTour);
+</script>

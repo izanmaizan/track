@@ -20,6 +20,8 @@
 
 Press <kbd>Option</kbd>+<kbd>Tab</kbd> and the whole trackpad becomes a drawing surface over whatever is on your screen. Circle a number in a meeting, sketch an arrow on a design, or explain a diagram while teaching. Press <kbd>Esc</kbd> and your cursor is back.
 
+<img src="docs/images/desktop.jpg" alt="Ink drawn over a macOS desktop: a circle around a coastline on the wallpaper, an arrow and the word wow, with the TRACK toolbar above" width="100%">
+
 You do not need a stylus, an S Pen or a drawing tablet. Your finger on the trackpad is enough.
 
 TRACK is written in Rust and draws with the GPU. It has no account, sends nothing over the network and does not record your screen.
@@ -104,9 +106,9 @@ Space works from other apps only with Input Monitoring permission. On Windows an
 
 ## Where it is going
 
-<img src="docs/images/vision.jpg" alt="Illustration of the goal: the same drawing app on a laptop, a desktop computer, a second laptop and a tablet" width="100%">
+<img src="docs/images/vision.jpg" alt="Illustration of the goal: three laptops and a tablet, each with a finger drawing. The line on each trackpad appears larger on the screen above it" width="100%">
 
-The picture shows the goal, not the current state. The [roadmap](ROADMAP.md) has the steps, and most of them are open for anyone to take.
+On every system, the whole trackpad is the pen and it covers the whole drawing area. On a tablet, the screen itself is. The picture shows the goal, not the current state. The [roadmap](ROADMAP.md) has the steps, and most of them are open for anyone to take.
 
 | Platform | Canvas | Draw on screen | Trackpad as drawing area |
 | --- | --- | --- | --- |
@@ -147,4 +149,4 @@ For code, start with [CONTRIBUTING.md](CONTRIBUTING.md) and the issues labeled [
 
 TRACK was created by [izanmaizan](https://github.com/izanmaizan) and is available under the [MIT License](LICENSE).
 
-The crab is an original character inspired by [Ferris](https://rustacean.net), the mascot of the Rust community. TRACK is not affiliated with the Rust Foundation. The mascot and the device illustrations were made with Gemini. The canvas picture is a real screenshot of a sample drawing.
+The crab is an original character inspired by [Ferris](https://rustacean.net), the mascot of the Rust community. TRACK is not affiliated with the Rust Foundation. The mascot and the device illustrations were made with Gemini. The desktop and canvas pictures show the real app with sample drawings; the desktop one is put together from separate captures of the wallpaper and the TRACK windows.

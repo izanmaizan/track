@@ -1,8 +1,10 @@
 ---
 import { Image } from 'astro:assets';
-import canvas from '../../../docs/images/canvas.png';
-import vision from '../../../docs/images/vision.jpg';
-import Demo from '../components/Demo.astro';
+import desktop from '../../../docs/images/desktop.jpg';
+import pads from '../../../docs/images/vision.jpg';
+import Hero from '../components/Hero.astro';
+import PageInk from '../components/PageInk.astro';
+import Tour from '../components/Tour.astro';
 import Base from '../layouts/Base.astro';
 import { doc, firstIssues, releases, repo, report } from '../links';
 ---
@@ -11,60 +13,36 @@ import { doc, firstIssues, releases, repo, report } from '../links';
   title="TRACK: draw on your screen with your trackpad"
   description="Draw over anything on your screen with the trackpad you already have. No stylus or drawing tablet needed. Free, open source and written in Rust."
 >
-  <section class="hero wrap">
-    <div class="intro">
-      <h1>Draw on your screen with the trackpad you already have.</h1>
+  <Hero />
+
+  <section class="desktop wrap">
+    <h2>It works on the open screen, not in a window</h2>
+    <Image src={desktop} alt="Ink drawn over a macOS desktop: a circle around a coastline on the wallpaper, an arrow and the word wow, with the TRACK toolbar above" widths={[640, 1120, 2000]} sizes="(min-width: 1180px) 1120px, 94vw" />
+  </section>
+
+  <section class="page-draw wrap">
+    <h2>This page is a screen too</h2>
+    <div>
       <p class="lead">
-        Circle a number in a meeting or sketch an arrow on a design. You need no stylus and no drawing tablet, only a
-        finger.
+        In TRACK, one shortcut puts ink on top of whatever you are looking at, and Esc takes it away until you come back.
+        Here your pointer does the drawing, so you can try the idea before you install anything.
       </p>
       <p class="actions">
-        <a class="button" href={releases}>Download for macOS</a>
-        <a class="button quiet" href={repo}>Source on GitHub</a>
+        <button type="button" class="button" data-draw-page>Draw on this page</button>
+        <span class="shortcut">or press <kbd>Option</kbd> <kbd>Tab</kbd>, as in the app</span>
       </p>
-      <p class="small">Free and open source. <a href="#platforms">Windows and Linux</a> are previews.</p>
-    </div>
-    <Demo />
-  </section>
-
-  <section class="keys">
-    <div class="wrap">
-      <h2>Two keys to remember</h2>
-      <dl>
-        <div>
-          <dt><kbd>Option</kbd> <kbd>Tab</kbd></dt>
-          <dd>The whole trackpad becomes the drawing area, over whatever app you are in. Your cursor stays where it is.</dd>
-        </div>
-        <div>
-          <dt><kbd>Esc</kbd></dt>
-          <dd>Your cursor is back and the drawing is hidden. It returns the next time you start.</dd>
-        </div>
-      </dl>
     </div>
   </section>
 
-  <section id="features" class="features wrap">
-    <h2>More than a red circle</h2>
-    <Image
-      src={canvas}
-      alt="The TRACK canvas with pen strokes, a highlighter, shapes, an arrow and text"
-      widths={[640, 1000, 1600]}
-      sizes="(min-width: 1180px) 720px, 94vw"
-    />
-    <div class="points">
-      <h3>Click through</h3>
-      <p>Switch to a mode where the drawing stays and your clicks reach the app underneath.</p>
-      <h3>Infinite canvas</h3>
-      <p>Open a canvas when the screen is not enough. Pan, zoom, and pick dots, a grid or lines. It saves by itself.</p>
-      <h3>Pressure</h3>
-      <p>On a Force Touch trackpad, press harder while you click and drag and the pen gets wider.</p>
-      <h3>Export</h3>
-      <p>Save as PNG or SVG with a transparent background, or as PDF from the canvas.</p>
-    </div>
-  </section>
+  <Tour />
 
   <section id="platforms" class="platforms wrap">
-    <h2>What works where</h2>
+    <h2>Your trackpad is the pen</h2>
+    <p class="lead">Whatever its size, the whole surface covers the whole drawing area. On a tablet, the screen itself is the pen.</p>
+    <figure>
+      <Image src={pads} alt="Illustration: three laptops and a tablet, each with a finger drawing. The line on each trackpad appears larger on the screen above it" widths={[640, 1120, 1600]} sizes="(min-width: 1180px) 1120px, 94vw" />
+      <figcaption>Where TRACK is going. Today, finger drawing works on macOS.</figcaption>
+    </figure>
     <div class="scroll" tabindex="0" role="region" aria-label="Platform support">
       <table>
         <thead>
@@ -99,7 +77,7 @@ import { doc, firstIssues, releases, repo, report } from '../links';
   <section id="questions" class="questions wrap">
     <h2>Questions</h2>
     <div>
-      <details open>
+      <details>
         <summary>Does TRACK record my screen or my keys?</summary>
         <p>
           No. It draws above your windows without capturing them, and it opens no network connections. One optional
@@ -132,24 +110,43 @@ import { doc, firstIssues, releases, repo, report } from '../links';
     </div>
   </section>
 
-  <section id="contribute" class="contribute">
-    <div class="wrap">
-      <h2>Help bring it to every trackpad</h2>
-      <p class="lead">TRACK is written in Rust, with one drawing engine and a small adapter for each system.</p>
+  <section id="contribute" class="contribute wrap">
+    <h2>Help bring it to every trackpad</h2>
+    <div>
+      <p class="lead">
+        TRACK is written in Rust, with one drawing engine and a small adapter for each system. Windows and Linux are
+        waiting for someone who has the hardware.
+      </p>
+      <copy-code>
+        <pre><code>git clone https://github.com/izanmaizan/track.git
+cd track
+cargo run --release</code></pre>
+        <button type="button" class="text">Copy</button>
+      </copy-code>
       <ul>
-        <li><a href={report}>Report how it runs on your computer</a><span>No code needed. Windows and Linux need this most.</span></li>
-        <li><a href={firstIssues}>Take a first issue</a><span>Small, described changes for a first pull request.</span></li>
+        <li><a href={report}>Report how it runs on your computer</a><span>No code needed.</span></li>
+        <li><a href={firstIssues}>Take a first issue</a><span>Small changes, described step by step.</span></li>
         <li><a href={`${repo}/discussions`}>Ask or suggest something</a><span>Discussions are open to everyone.</span></li>
       </ul>
-      <figure>
-        <Image
-          src={vision}
-          alt="Illustration of the same drawing app on a laptop, a desktop computer, a second laptop and a tablet"
-          widths={[640, 1100, 1600]}
-          sizes="(min-width: 1180px) 1120px, 94vw"
-        />
-        <figcaption>The goal, not the current state.</figcaption>
-      </figure>
     </div>
   </section>
+  <PageInk />
 </Base>
+
+<script>
+  class CopyCode extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button')!;
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(this.querySelector('code')!.innerText);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select the text to copy it';
+        }
+        setTimeout(() => (button.textContent = 'Copy'), 2000);
+      });
+    }
+  }
+  customElements.define('copy-code', CopyCode);
+</script>

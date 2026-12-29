@@ -1,0 +1,117 @@
+---
+import { Image } from 'astro:assets';
+import cargo from '../../../Cargo.toml?raw';
+import crab from '../crab.png';
+import { releases, repo } from '../links';
+
+const version = cargo.match(/^version = "(.+)"/m)?.[1];
+---
+
+<track-pad class="hero wrap">
+  <div class="area">
+    <h1>Draw on your screen with the <span class="target">trackpad</span> you already have.</h1>
+    <svg class="ink" viewBox="0 0 160 100" aria-hidden="true"></svg>
+  </div>
+  <div class="logo">
+    <Image class="crab" src={crab} alt="" width={210} loading="eager" />
+    <div class="frame">
+      <div class="pad">
+        <svg class="ink" viewBox="0 0 160 100" aria-hidden="true"></svg>
+        <span class="finger" hidden></span>
+      </div>
+    </div>
+  </div>
+  <div class="intro">
+    <p class="lead">Circle a number in a meeting or sketch an arrow on a design. No stylus and no drawing tablet, only your finger.</p>
+    <div class="actions">
+      <a class="button" href={releases}>Download for macOS</a>
+      <a class="plain" href={repo}>Source on GitHub</a>
+    </div>
+    <p class="note">Version {version}, macOS 12 or newer. Free and open source.</p>
+  </div>
+  <div class="try">
+    <p>This logo is a trackpad. Draw on it and watch the headline.</p>
+    <button type="button" class="text" hidden>Clear</button>
+  </div>
+</track-pad>
+
+<script>
+  import { loop, penPath, play, svg, type Point } from '../ink';
+
+  class TrackPad extends HTMLElement {
+    connectedCallback() {
+      const area = this.querySelector<HTMLElement>('.area')!;
+      const pad = this.querySelector<HTMLElement>('.pad')!;
+      const finger = this.querySelector<HTMLElement>('.finger')!;
+      const clear = this.querySelector<HTMLButtonElement>('button')!;
+      const layers = [...this.querySelectorAll<SVGSVGElement>('.ink')];
+      let points: Point[] = [];
+      let paths: SVGPathElement[] = [];
+      let drawing = false;
+      let stop = () => {};
+
+      const begin = () => {
+        paths = layers.map((layer) => layer.appendChild(svg('path')));
+        clear.hidden = false;
+      };
+      const draw = (part: Point[], pressure = false) => {
+        const d = penPath(part, 1.9, pressure);
+        paths.forEach((path) => path.setAttribute('d', d));
+        const [x, y] = part[part.length - 1];
+        finger.style.left = `${x / 1.6}%`;
+        finger.style.top = `${y}%`;
+      };
+      const reset = () => {
+        stop();
+        finger.hidden = true;
+        layers.forEach((layer) => layer.replaceChildren());
+        clear.hidden = true;
+      };
+      const at = (event: PointerEvent): Point => {
+        const box = pad.getBoundingClientRect();
+        const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
+        return [clamp((event.clientX - box.left) / box.width) * 160, clamp((event.clientY - box.top) / box.height) * 100, event.pressure];
+      };
+
+      const circle = () => {
+        const box = area.getBoundingClientRect();
+        const word = this.querySelector('.target')!.getBoundingClientRect();
+        const scale = 160 / box.width;
+        const x = (word.left + word.width / 2 - box.left) * scale;
+        const y = (word.top + word.height / 2 - box.top) * scale;
+        begin();
+        finger.hidden = false;
+        stop = play(loop(x, y, word.width * scale * 0.54, word.height * scale * 0.56), 1500, (part) => {
+          draw(part);
+          if (part.length === 65) finger.hidden = true;
+        });
+      };
+      document.fonts.ready.then(() => {
+        if (!paths.length) circle();
+      });
+
+      pad.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || drawing) return;
+        event.preventDefault();
+        if (!this.classList.contains('used')) reset();
+        this.classList.add('used');
+        pad.setPointerCapture(event.pointerId);
+        drawing = true;
+        points = [at(event)];
+        begin();
+        draw(points);
+      });
+      pad.addEventListener('pointermove', (event) => {
+        if (!drawing || !pad.hasPointerCapture(event.pointerId)) return;
+        const moves = event.getCoalescedEvents?.() ?? [];
+        points.push(...(moves.length ? moves : [event]).map(at));
+        draw(points, event.pointerType === 'pen');
+      });
+      const end = () => (drawing = false);
+      pad.addEventListener('pointerup', end);
+      pad.addEventListener('pointercancel', end);
+      clear.addEventListener('click', reset);
+    }
+  }
+  customElements.define('track-pad', TrackPad);
+</script>
