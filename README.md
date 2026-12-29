@@ -31,7 +31,7 @@ You can also dictate text, or let an AI assistant draw for you through [MCP](#ai
 TRACK is written in Rust and draws with the GPU. It has no account and does not record your screen. Nothing leaves your computer unless you turn on AI assistants or online speech recognition.
 
 > [!NOTE]
-> TRACK is young. macOS on Apple Silicon is the platform we use and test. Windows and Linux are previews that have run on one computer each and need more testers. Version 0.1.0 does not start there; the fix is on `main` and comes with the next release. The Android app has not been started. [Platform support](docs/PLATFORM_SUPPORT.md) lists what has been checked and how.
+> TRACK is young. macOS on Apple Silicon is the platform we use and test. Windows and Linux are previews that have run on one computer each and need more testers. The Android app has not been started. [Platform support](docs/PLATFORM_SUPPORT.md) lists what has been checked and how.
 
 ## Your finger is where the ink is
 
@@ -53,7 +53,7 @@ A mouse moves a cursor from where it was. TRACK works like a pen tablet: the top
 
 <img src="docs/images/assistant.gif" alt="Illustration: the TRACK crab speaks, and its voice becomes a line that turns into a flow chart on a laptop" width="100%">
 
-New since 0.1.0. Until the next release, [build from source](#build-from-source) to use them.
+New in 0.2.0. Voice still needs testers.
 
 **Ask from inside TRACK.** Press <kbd>I</kbd> while drawing or on the canvas, then type or speak: "draw a login flow". The same bar can tidy your sketch into clean shapes, or give you Mermaid code for it. TRACK runs [Claude Code](https://claude.com/claude-code) with your own account and gives it the TRACK tools only, no files and no terminal. Your request and the ink go to Claude.
 
@@ -87,8 +87,8 @@ Get the latest build from [Releases](https://github.com/izanmaizan/track/release
 | System | File | State |
 | --- | --- | --- |
 | <img src="docs/images/logos/apple.svg" alt="" height="16"> macOS 12 or newer | `macos-universal.zip` | Tested on Apple Silicon |
-| <img src="docs/images/logos/windows.svg" alt="" height="16"> Windows, 64-bit | `windows-x64-preview.zip` | 0.1.0 does not start. Build from source until the next release |
-| <img src="docs/images/logos/linux.svg" alt="" height="16"> Linux, 64-bit | `linux-x64-preview.tar.gz` | 0.1.0 does not start. Build from source until the next release |
+| <img src="docs/images/logos/windows.svg" alt="" height="16"> Windows, 64-bit | `windows-x64-preview.zip` | Preview, tried on Windows 10 |
+| <img src="docs/images/logos/linux.svg" alt="" height="16"> Linux, 64-bit | `linux-x64-preview.tar.gz` | Preview, tried on Arch with X11 |
 
 On macOS, move `TRACK.app` to Applications. The app is not notarized by Apple yet, so the first launch is blocked: open System Settings, Privacy & Security, and choose Open Anyway.
 

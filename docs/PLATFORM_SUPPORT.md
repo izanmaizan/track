@@ -4,8 +4,8 @@
 | --- | --- |
 | macOS, Apple Silicon | Works. Tested on a MacBook Air M2, macOS 26.5, one external display |
 | macOS, Intel | Not tested |
-| Windows | Preview. Runs on one Windows 10 computer. Version 0.1.0 does not start |
-| Linux, X11 | Preview. Runs on one Arch computer with i3. Version 0.1.0 does not start |
+| Windows | Preview. Runs on one Windows 10 computer, since 0.2.0 |
+| Linux, X11 | Preview. Runs on one Arch computer with i3, since 0.2.0 |
 | Linux, Wayland | Not tested |
 | Android | Not started. Only the drawing engine compiles |
 

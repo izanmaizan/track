@@ -40,14 +40,14 @@ const version = cargo.match(/^version = "(.+)"/m)?.[1];
     <p class="lead">Circle a number in a meeting or sketch an arrow on a design. No stylus and no drawing tablet, only your finger.</p>
     <div class="actions">
       <a class="button" data-for="mac" href={releases}><Apple width={18} height={18} />Download for macOS</a>
-      <a class="button" data-for="windows" href={doc('platforms/windows/README.md')}><Windows width={18} height={18} />Get it for Windows</a>
+      <a class="button" data-for="windows" href={releases}><Windows width={18} height={18} />Download for Windows</a>
       <a class="button" data-for="linux" href={doc('platforms/linux/README.md')}><Linux width={18} height={18} />Get it for Linux</a>
       <a class="button" data-for="other" href="#platforms">See all downloads</a>
       <a class="plain" href={repo}><GitHub width={18} height={18} />Source on GitHub</a>
     </div>
     <p class="note" data-for="mac">Version {version}, macOS 12 or newer. Free and open source.</p>
-    <p class="note" data-for="windows">A preview you build from source, because version {version} does not start here. For now you draw with the pointer.</p>
-    <p class="note" data-for="linux">A preview you build from source, because version {version} does not start here. For now you draw with the pointer.</p>
+    <p class="note" data-for="windows">Version {version} preview, 64-bit. For now you draw with the pointer; finger drawing works on macOS only.</p>
+    <p class="note" data-for="linux">Version {version} preview, 64-bit. For now you draw with the pointer; finger drawing works on macOS only.</p>
     <p class="note" data-for="other">Version {version} for macOS, with previews for Windows and Linux. Free and open source.</p>
   </div>
   <div class="try">

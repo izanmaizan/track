@@ -3296,7 +3296,7 @@ dependencies = [
 
 [[package]]
 name = "track"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "base64",
@@ -3324,7 +3324,7 @@ dependencies = [
 
 [[package]]
 name = "track-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "i_triangle",
  "lyon_tessellation",
@@ -3336,7 +3336,7 @@ dependencies = [
 
 [[package]]
 name = "track-linux"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "raw-window-handle",
  "track-platform",
@@ -3344,7 +3344,7 @@ dependencies = [
 
 [[package]]
 name = "track-macos"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "block2 0.6.2",
  "objc2 0.6.5",
@@ -3360,11 +3360,11 @@ dependencies = [
 
 [[package]]
 name = "track-platform"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "track-windows"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "raw-window-handle",
  "track-platform",

@@ -32,6 +32,8 @@ jobs:
           ./platforms/macos/bundle.sh universal
           ditto -c -k --keepParent target/TRACK.app "$ARTIFACT.zip"
       - if: runner.os == 'Windows'
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
         run: |
           cargo build --release --locked
           7z a "$ARTIFACT.zip" ./target/release/track.exe ./LICENSE

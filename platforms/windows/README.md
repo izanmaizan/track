@@ -1,8 +1,10 @@
 # TRACK for Windows
 
-A preview. It has run on one Windows 10 computer; [platform support](../../docs/PLATFORM_SUPPORT.md) lists what was checked. Version 0.1.0 does not start, so build from source until the next release. Your [platform report](https://github.com/izanmaizan/track/issues/new?template=platform_report.yml) matters.
+A preview. It has run on one Windows 10 computer; [platform support](../../docs/PLATFORM_SUPPORT.md) lists what was checked. Your [platform report](https://github.com/izanmaizan/track/issues/new?template=platform_report.yml) matters.
 
-Install [Rust](https://rustup.rs) and the Visual Studio C++ build tools, then:
+Download `windows-x64-preview.zip` from [Releases](https://github.com/izanmaizan/track/releases/latest), unpack it and open `track.exe`. It is not signed, so Windows may warn you the first time.
+
+To build it yourself, install [Rust](https://rustup.rs) and the Visual Studio C++ build tools, then:
 
 ```powershell
 cargo run --release

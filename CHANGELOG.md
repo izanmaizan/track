@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+TRACK now starts on Windows and Linux. Both are still previews, tried on one computer each. AI, voice and handwriting search are new.
+
 ### Added
 
 - AI assistants can read and add to the drawing through MCP, with `track mcp`. Off by default.
@@ -15,7 +19,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Fixed
 
 - TRACK 0.1.0 closed at once on Windows and Linux, because it was built without their graphics backends.
-- On Windows a problem at the start now shows a message.
+- On Windows a problem at the start now shows a message, and the download no longer needs the Visual C++ runtime.
 - Messages now show while the trackpad is the drawing area.
 - Permission dialogs for the microphone can be clicked while drawing on the screen.
 
@@ -33,5 +37,6 @@ First public release. macOS is the tested platform. The Windows and Linux builds
 - PNG, SVG and PDF export.
 - Preview adapters for Windows and Linux.
 
-[Unreleased]: https://github.com/izanmaizan/track/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/izanmaizan/track/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/izanmaizan/track/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/izanmaizan/track/releases/tag/v0.1.0

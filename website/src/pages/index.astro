@@ -86,7 +86,7 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
           <pre><code>claude mcp add --scope user track -- /Applications/TRACK.app/Contents/MacOS/track mcp</code></pre>
           <button type="button" class="text">Copy</button>
         </copy-code>
-        <p class="note">Voice and AI are new and come with the next release. To try them today, <a href={`${repo}#build-from-source`}>build TRACK from source</a>.</p>
+        <p class="note">Voice works on macOS. Asking AI from inside TRACK has been tried on macOS only so far; drawing through MCP also on Windows and Linux.</p>
       </div>
     </div>
   </section>
@@ -95,7 +95,7 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
     <h2>Find what you wrote by hand</h2>
     <div>
       <p class="lead">Press <kbd>Cmd</kbd> <kbd>F</kbd> on the canvas and type a word. TRACK goes to it, whether you typed it or wrote it with your finger.</p>
-      <p class="note">Handwriting is read by macOS on your Mac, and nothing is sent anywhere. This comes with the next release too.</p>
+      <p class="note">Handwriting is read by macOS on your Mac, and nothing is sent anywhere.</p>
     </div>
   </section>
 
@@ -114,13 +114,13 @@ import { doc, firstIssues, releases, repo, report, saweria, sponsors } from '../
           </tr>
           <tr>
             <th scope="row"><Windows width={22} height={22} />Windows, 64-bit</th>
-            <td>Preview, tried on one Windows 10 computer. Version 0.1.0 does not start; the fix comes with the next release. Finger drawing is planned.</td>
-            <td><a href={doc('platforms/windows/README.md')}>Build from source</a></td>
+            <td>Preview, tried on one Windows 10 computer. Finger drawing is planned.</td>
+            <td><a href={releases}>Download the preview</a></td>
           </tr>
           <tr>
             <th scope="row"><Linux width={22} height={22} />Linux, 64-bit</th>
             <td>
-              Preview, tried on Arch with X11. Version 0.1.0 does not start; the fix comes with the next release. Finger drawing is planned. Built on
+              Preview, tried on Arch with X11. Finger drawing is planned. Built on
               <ul class="distros">
                 <li><Ubuntu width={18} height={18} />Ubuntu</li>
                 <li><Debian width={18} height={18} />Debian</li>
