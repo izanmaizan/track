@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import desktop from '../../../docs/images/desktop.jpg';
-import coffeeButton from '../../../docs/images/buy-me-a-coffee.png';
+import saweriaLogo from '../../../docs/images/logos/saweria.svg?url';
 import qr from '../../../docs/images/saweria-qr.svg?url';
 import Android from '../logos/android.svg';
 import Apple from '../logos/apple.svg';
@@ -17,7 +17,7 @@ import Hero from '../components/Hero.astro';
 import PageInk from '../components/PageInk.astro';
 import Tour from '../components/Tour.astro';
 import Base from '../layouts/Base.astro';
-import { coffee, doc, firstIssues, releases, repo, report, saweria } from '../links';
+import { doc, firstIssues, releases, repo, report, saweria } from '../links';
 ---
 
 <Base
@@ -158,12 +158,11 @@ cargo run --release</code></pre>
         Donations go toward Apple notarization, so the app opens without a warning, and toward testing on Windows and
         Linux.
       </p>
-      <a class="coffee" href={coffee}><Image src={coffeeButton} alt="Buy me a coffee" width={272} /></a>
-      <p class="note">By card, from anywhere.</p>
+      <div class="actions"><a class="button" href={saweria}>Donate on Saweria</a></div>
     </div>
     <a class="qr" href={saweria}>
-      <img src={qr} alt="QR code that opens saweria.co/izanmaizan" width="176" height="176" loading="lazy" />
-      <span><strong>Saweria</strong>From Indonesia, scan or tap to pay with QRIS.</span>
+      <img src={qr} alt="QR code that opens saweria.co/izanmaizan" width="200" height="200" loading="lazy" />
+      <span><strong><img src={saweriaLogo} alt="" width="36" height="36" />Saweria</strong>Scan, choose an amount and pay with QRIS. Saweria is an Indonesian service.</span>
     </a>
   </section>
   <PageInk />

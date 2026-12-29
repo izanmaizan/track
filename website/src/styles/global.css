@@ -126,12 +126,11 @@ copy-code :focus-visible { outline-color: #f3f1ee; }
 
 .donate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); align-items: center; gap: 3rem 5rem; padding-block: 4rem 5rem; border-top: 1px solid var(--line); }
 .donate .lead { margin-top: 1rem; }
-.coffee { display: inline-block; margin-top: 1.8rem; border-radius: 12px; }
-.donate .note { margin-top: 0.6rem; }
+.donate .actions { margin-top: 1.8rem; }
 .qr { display: flex; align-items: center; gap: 1.5rem; text-decoration: none; }
-.qr img { flex: none; border: 1px solid var(--line); border-radius: 12px; }
+.qr > img { flex: none; border: 1px solid var(--line); border-radius: 12px; }
 .qr span { color: var(--soft); line-height: 1.5; }
-.qr strong { display: block; margin-bottom: 0.3rem; font-size: 1.25rem; font-weight: 500; color: var(--ink); }
+.qr strong { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.3rem; font-size: 1.25rem; font-weight: 500; color: var(--ink); }
 .actions a, header nav a { display: inline-flex; align-items: center; gap: 0.5rem; }
 tbody th svg { display: inline-block; margin-right: 0.8rem; vertical-align: -0.3rem; }
 .distros { display: flex; flex-wrap: wrap; gap: 0.3rem 1.3rem; padding: 0; margin-top: 0.5rem; list-style: none; }
