@@ -56,6 +56,7 @@ Source files carry no comments. Reasons that the code cannot show are listed her
 - `mcp` is written by hand. The server has four tools and no streaming, so an SDK with an async runtime would be larger than the code it replaces. It answers both the current protocol, which has no handshake, and older versions, which start with `initialize`.
 - `main` handles `track mcp` before logging starts, because stdout belongs to the protocol.
 - `Bridge` uses a token as well as the loopback address. Any program or web page on the computer can reach a local port, but only the user's own programs can read the file.
+- `call` asks for a proof before it sends anything. After a crash `assistant.json` can point to a port that another program has taken since.
 - `assist` uses the click-through mode for the screen, so an assistant never takes the pointer or the focus.
 - `picture` puts the ink on grey. Black and white ink would vanish on a paper of the same color.
 - `insert` leaves a stroke in progress alone, and adds everything as one undo step.

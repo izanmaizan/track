@@ -16,6 +16,7 @@ use base64::{Engine as _, engine::general_purpose::STANDARD};
 use egui_winit::winit::event_loop::EventLoopProxy;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use sha2::{Digest as _, Sha256};
 use track_core::{Bounds, Item, Kind, Point, Shape, StrokePoint};
 
 use crate::{
@@ -75,9 +76,7 @@ impl Bridge {
     pub fn open(file: PathBuf, proxy: EventLoopProxy<AppEvent>) -> Result<Self> {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
         let port = listener.local_addr()?.port();
-        let mut secret = [0; 32];
-        getrandom::fill(&mut secret).context("no random numbers")?;
-        let token = STANDARD.encode(secret);
+        let token = secret()?;
         let connection = Connection { port, token: token.clone() };
         files::write_private(&file, &serde_json::to_vec(&connection)?)?;
         let stop = Arc::new(AtomicBool::new(false));
@@ -110,14 +109,29 @@ impl Drop for Bridge {
     }
 }
 
+fn secret() -> Result<String> {
+    let mut bytes = [0; 32];
+    getrandom::fill(&mut bytes).context("no random numbers")?;
+    Ok(STANDARD.encode(bytes))
+}
+
+fn proof(token: &str, challenge: &str) -> String {
+    STANDARD.encode(Sha256::digest(format!("{token}{challenge}")))
+}
+
 fn read_connection(file: &Path) -> Result<Connection> {
     Ok(serde_json::from_slice(&fs::read(file)?)?)
 }
 
 fn serve(stream: &TcpStream, token: &str, proxy: &EventLoopProxy<AppEvent>) -> Result<()> {
     stream.set_read_timeout(Some(TIMEOUT))?;
+    let mut reader = BufReader::new(stream.take(MAX_REQUEST));
     let mut line = String::new();
-    BufReader::new(stream.take(MAX_REQUEST)).read_line(&mut line)?;
+    reader.read_line(&mut line)?;
+    let mut answer = stream;
+    writeln!(answer, "{}", proof(token, line.trim_end()))?;
+    line.clear();
+    reader.read_line(&mut line)?;
     let (tool, arguments) = authorize(&line, token)?;
     let result = parse(&tool, arguments)
         .and_then(|(action, on)| {
@@ -129,8 +143,7 @@ fn serve(stream: &TcpStream, token: &str, proxy: &EventLoopProxy<AppEvent>) -> R
             describe(&drawing, tool == "get_drawing", drew)
         })
         .unwrap_or_else(|error| failure(&error));
-    let mut stream = stream;
-    writeln!(stream, "{result}")?;
+    writeln!(answer, "{result}")?;
     Ok(())
 }
 
@@ -150,11 +163,17 @@ pub fn call(file: &Path, tool: &str, arguments: &Value) -> Result<Value> {
     const CLOSED: &str = "TRACK is not reachable. Ask the user to open TRACK and turn on \
         \"Let AI assistants draw\" in its Settings.";
     let Connection { port, token } = read_connection(file).ok().context(CLOSED)?;
-    let mut stream = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).ok().context(CLOSED)?;
+    let stream = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).ok().context(CLOSED)?;
     stream.set_read_timeout(Some(TIMEOUT * 2))?;
-    writeln!(stream, "{}", json!({ "token": token, "tool": tool, "arguments": arguments }))?;
+    let (mut reader, mut stream) = (BufReader::new(&stream), &stream);
+    let challenge = secret()?;
+    writeln!(stream, "{challenge}")?;
     let mut line = String::new();
-    BufReader::new(stream).read_line(&mut line)?;
+    reader.read_line(&mut line)?;
+    ensure!(line.trim_end() == proof(&token, &challenge), CLOSED);
+    writeln!(stream, "{}", json!({ "token": token, "tool": tool, "arguments": arguments }))?;
+    line.clear();
+    reader.read_line(&mut line)?;
     serde_json::from_str(&line).context("TRACK closed the connection")
 }
 
@@ -327,6 +346,29 @@ mod tests {
         assert_eq!(items[0].kind, text);
         assert_eq!((items[1].color, items[1].width), ([0x24, 0x6e, 0xe0, 255], 4.0));
         assert_eq!((items[2].color[3], items[2].width), (102, 22.0));
+    }
+
+    #[test]
+    fn a_program_on_an_old_port_learns_nothing() {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let file = std::env::temp_dir().join(format!("track-bridge-{port}.json"));
+        let connection = Connection { port, token: secret().unwrap() };
+        fs::write(&file, serde_json::to_vec(&connection).unwrap()).unwrap();
+        let impostor = std::thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            let mut reader = BufReader::new(&stream);
+            let mut line = String::new();
+            reader.read_line(&mut line).unwrap();
+            writeln!(&stream, "{line}").unwrap();
+            let mut rest = String::new();
+            let _ = reader.read_to_string(&mut rest);
+            line + &rest
+        });
+        assert!(call(&file, "get_drawing", &Value::Null).is_err());
+        let _ = fs::remove_file(&file);
+        let heard = impostor.join().unwrap();
+        assert!(!heard.contains(&connection.token) && !heard.contains("get_drawing"));
     }
 
     #[test]
