@@ -234,7 +234,8 @@ impl Surface {
         pressure: Option<f32>,
         paper: Option<Background>,
     ) {
-        let (rect, response) = ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
+        let (rect, response) =
+            ui.allocate_exact_size(ui.available_size(), Sense::CLICK | Sense::DRAG);
         self.rect = Some(rect);
         if pointer || self.is_editing_text() {
             self.pointer_input(ui, &response, settings, pressure);
