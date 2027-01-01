@@ -33,7 +33,7 @@ track-macos = { path = "../../platforms/macos" }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 track-windows = { path = "../../platforms/windows" }
-wgpu = { version = "30", default-features = false, features = ["dx12"] }
+wgpu = { version = "31", default-features = false, features = ["dx12"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 track-linux = { path = "../../platforms/linux" }
