@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Changed
+
+- While finger drawing, the key hints are a list on the left side, and Tab shows every key.
+
 ## [0.2.1] - 2026-12-29
 
 ### Fixed

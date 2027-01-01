@@ -571,23 +571,72 @@ pub fn finger_area(ui: &Ui, area: egui::Rect, settings: &Settings, hint: bool, n
     if !hint {
         return;
     }
-    let hint = "Esc stop    P pen    H highlighter    E eraser    M voice    I ask AI    1-6 colors    Cmd+Z undo";
-    let (text, font) = (keys(note.unwrap_or(hint)), FontId::proportional(14.0));
-    let text = ui.painter().layout(text, font, Color32::WHITE, area.width() * 0.8);
-    let chip = egui::Rect::from_center_size(
-        area.center_bottom() - vec2(0.0, 18.0 + text.size().y / 2.0),
-        text.size() + vec2(48.0, 12.0),
-    );
+
+    let id = egui::Id::unique("shortcut_sheet");
+    let mut open = ui.ctx().data(|d| d.get_temp::<bool>(id).unwrap_or(false));
+    let tab = !ui.ctx().egui_wants_keyboard_input()
+        && ui.ctx().input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Tab));
+
+    if tab {
+        open = !open;
+        ui.ctx().data_mut(|d| d.insert_temp(id, open));
+    }
+
+    let hint = if open {
+        "Esc stop\nV select\nP pen\nH highlighter\nE eraser\nL line\nA arrow\nR rectangle\n\
+         O ellipse\nT text\nM voice\nI ask AI\nF finger drawing\n1-6 colors\nCmd+Z undo\n\
+         Cmd+Shift+Z redo\nCmd+F find\nCmd+E export\nCmd+0 reset zoom\nDelete selection\n\
+         Cmd+Backspace clear\nTab hide keys"
+    } else {
+        "Esc stop\nP pen\nH highlighter\nE eraser\nM voice\nI ask AI\n1-6 colors\nCmd+Z undo\n\
+         Tab all keys"
+    };
+
+    let display = if open { hint } else { note.unwrap_or(hint) };
+    let (text, font) = (keys(display), FontId::proportional(14.0));
+    let wrap = (area.width() - 60.0).clamp(80.0, 260.0);
+    let text = ui.painter().layout(text, font, Color32::WHITE, wrap);
+    let size = text.size() + vec2(48.0, 12.0);
+    let min_y = area.top() + 12.0;
+    let max_y = (area.bottom() - 12.0 - size.y).max(min_y);
+    let y = if open { min_y } else { (area.center().y - size.y * 0.5).clamp(min_y, max_y) };
+    let chip = egui::Rect::from_min_size(egui::pos2(area.left() + 12.0, y), size);
+
     ui.painter().rect_filled(chip, 6.0, Color32::from_black_alpha(170));
     let [r, g, b] = settings.brush().color;
-    let dot = chip.left_center() + vec2(16.0, 0.0);
+    let dot = chip.left_top() + vec2(16.0, 15.0);
     ui.painter().circle(dot, 6.0, Color32::from_rgb(r, g, b), (1.0, Color32::WHITE));
     ui.painter().galley(chip.min + vec2(34.0, 6.0), text, Color32::WHITE);
 }
 
 #[cfg(test)]
 mod tests {
-    use super::keys;
+    use super::*;
+    use crate::surface::Surface;
+
+    #[test]
+    fn tool_keys_still_work_after_tab() {
+        let ctx = egui::Context::default();
+        let (mut settings, mut surface) = (Settings::default(), Surface::default());
+        for key in [None, Some(egui::Key::Tab), None, Some(egui::Key::L), None] {
+            let events = key.map(|key| egui::Event::Key {
+                key,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            });
+            let input =
+                egui::RawInput { events: events.into_iter().collect(), ..Default::default() };
+            let output = ctx.run_ui(input, |ui| {
+                shortcuts(ui.ctx(), &mut settings, &mut Vec::new());
+                surface.show(ui, &settings, false, None, None);
+                finger_area(ui, ui.max_rect(), &settings, true, None);
+            });
+            output.drop_without_applying_deltas();
+        }
+        assert!(settings.tool == Tool::Shape(Shape::Line));
+    }
 
     #[test]
     fn names_the_key_this_system_has() {
