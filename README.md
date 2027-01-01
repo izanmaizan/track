@@ -7,6 +7,7 @@
   <a href="https://github.com/izanmaizan/track/releases/latest"><img src="https://img.shields.io/github/v/release/izanmaizan/track?color=D9502F" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/izanmaizan/track?color=D9502F" alt="MIT license"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-D9502F" alt="Contributions welcome"></a>
+  <img src="https://komarev.com/ghpvc/?username=izanmaizan-track&label=views&color=D9502F" alt="Repository view count">
   <a href="#support"><img src="https://img.shields.io/badge/donate-GitHub%20or%20QRIS-D9502F" alt="Donate through GitHub Sponsors or QRIS"></a>
 </p>
 
